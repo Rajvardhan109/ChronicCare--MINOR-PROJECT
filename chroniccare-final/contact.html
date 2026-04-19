@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — ChronicCare</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>" />
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div>
+    <span class="nav-logo-text">Chronic<span>Care</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="checker.html">Risk Checker</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="learn.html">Health Info</a></li>
+    <li><a href="team.html">Team</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+    <li><a href="login.html" class="btn-sm" style="padding:8px 16px;border-radius:8px;background:rgba(45,212,160,0.1);color:var(--primary);font-weight:600;text-decoration:none;">Login</a></li><li><a href="checker.html" class="nav-cta">Check Now →</a></li>
+  </ul>
+  <div class="nav-hamburger"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu">
+  <a href="index.html">Home</a><a href="checker.html">Risk Checker</a><a href="about.html">About</a>
+  <a href="learn.html">Health Info</a><a href="team.html">Team</a><a href="contact.html">Contact</a>
+</div>
+
+<div class="page-header">
+  <span class="section-label" style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.1)">Get In Touch</span>
+  <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-top:12px;">Contact Us</h1>
+  <p>Have feedback, questions, or suggestions? We'd love to hear from you.</p>
+</div>
+
+<section>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:24px;">Reach Out</h2>
+      <div class="contact-item">
+        <div class="contact-item-icon">🎓</div>
+        <div>
+          <h4>University</h4>
+          <p>K.R. Mangalam University<br/>Sohna Road, Gurugram, Haryana 122103</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">👤</div>
+        <div>
+          <h4>Project Lead</h4>
+          <a href="mailto:2501010132@krmu.edu.in">2501010132@krmu.edu.in</a>
+          <p style="margin-top:2px;">Rajvardhan Singh</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">🧑‍🏫</div>
+        <div>
+          <h4>Faculty Mentor</h4>
+          <p>Ruchi Sharma<br/>School of Engineering & Technology</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">💻</div>
+        <div>
+          <h4>GitHub Repository</h4>
+          <a href="https://github.com/Rajvardhan109/ChronicCare--MINOR-PROJECT" target="_blank" rel="noopener">Rajvardhan109/ChronicCare--MINOR-PROJECT</a>
+        </div>
+      </div>
+      <div style="background:rgba(240,165,0,0.07);border-radius:12px;padding:16px;border:1px solid rgba(240,165,0,0.2);margin-top:8px;">
+        <div style="font-weight:700;color:var(--primary);font-size:0.88rem;margin-bottom:6px;">⚠️ Medical Questions</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);line-height:1.6;">We are students, not medical professionals. For health concerns, please consult a qualified doctor. ChronicCare is for educational purposes only.</p>
+      </div>
+    </div>
+
+    <div class="contact-form-card">
+      <h3>Send a Message</h3>
+      <div class="form-success" id="formSuccess">✅ Message sent! We'll get back to you soon.</div>
+      <form id="contactForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" id="cName" class="form-control" placeholder="Full name" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="cEmail" class="form-control" placeholder="you@email.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="cSubject" class="form-control">
+            <option value="">Select a topic...</option>
+            <option>Feedback on the tool</option>
+            <option>Bug report</option>
+            <option>Collaboration request</option>
+            <option>Academic inquiry</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="cMsg" class="form-control" placeholder="Your message..." style="min-height:130px;resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn-check">📨 Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div><span class="nav-logo-text">Chronic<span>Care</span></span></a>
+      <p>Educational health screening. K.R. Mangalam University.</p>
+    </div>
+    <div class="footer-col"><h5>Tool</h5><ul><li><a href="checker.html">Risk Checker</a></li><li><a href="learn.html">Health Info</a></li></ul></div>
+    <div class="footer-col"><h5>Project</h5><ul><li><a href="about.html">About</a></li><li><a href="team.html">Team</a></li></ul></div>
+    <div class="footer-col"><h5>Legal</h5><ul><li><a href="disclaimer.html">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ChronicCare · K.R. Mangalam University</span>
+    <span><a href="disclaimer.html">Medical Disclaimer</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = this.querySelector('button');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  setTimeout(() => {
+    document.getElementById('formSuccess').classList.add('show');
+    this.reset();
+    btn.disabled = false;
+    btn.textContent = '📨 Send Message';
+    this.style.display = 'none';
+  }, 1000);
+});
+</script>
+</body>
+</html>

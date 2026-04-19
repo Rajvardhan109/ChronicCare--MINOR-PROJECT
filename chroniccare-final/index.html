@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronicCare — Early Detection System for Chronic Diseases</title>
+  <meta name="description" content="ChronicCare helps you understand your chronic disease risk using BMI, blood pressure, and blood sugar data. A free, educational health screening tool." />
+  <meta property="og:title" content="ChronicCare — Know Your Health Risk" />
+  <meta property="og:description" content="Free early detection screening for chronic diseases. Analyze BMI, blood pressure, and glucose levels in seconds." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+    </div>
+    <span class="nav-logo-text">Chronic<span>Care</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="checker.html">Risk Checker</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="learn.html">Health Info</a></li>
+    <li><a href="team.html">Team</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="login.html" class="btn-sm" style="padding:8px 16px;border-radius:8px;background:rgba(45,212,160,0.1);color:var(--primary);font-weight:600;text-decoration:none;">Login</a></li><li><a href="checker.html" class="nav-cta">Check Now →</a></li>
+  </ul>
+  <div class="nav-hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="checker.html">Risk Checker</a>
+  <a href="about.html">About</a>
+  <a href="learn.html">Health Info</a>
+  <a href="team.html">Team</a>
+  <a href="contact.html">Contact</a>
+  <a href="checker.html" class="nav-cta">Check My Risk →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content fade-in-up">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      K.R. Mangalam University · B.Tech CSE-C
+    </div>
+    <h1>Detect Chronic<br/>Disease Risk <em>Early</em></h1>
+    <p class="hero-desc">
+      ChronicCare analyzes your key health metrics — BMI, blood pressure, and blood glucose — to provide an instant risk assessment for common chronic conditions. Educational, free, and private.
+    </p>
+    <div class="hero-actions">
+      <a href="checker.html" class="btn-primary">🔍 Check My Risk</a>
+      <a href="about.html" class="btn-secondary">Learn More</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">3</span>
+        <span class="hero-stat-label">Key Biomarkers</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">60s</span>
+        <span class="hero-stat-label">To Get Results</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">100%</span>
+        <span class="hero-stat-label">Free & Private</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual fade-in-up delay-2">
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <span class="hero-card-title">Health Dashboard</span>
+        <span class="hero-card-status">● Low Risk</span>
+      </div>
+      <div class="metric-row">
+        <div class="metric-box">
+          <div class="metric-label">BMI</div>
+          <div class="metric-value">22.4</div>
+          <div class="metric-unit">Normal range</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Blood Pressure</div>
+          <div class="metric-value">118<span style="font-size:1rem">/76</span></div>
+          <div class="metric-unit">mmHg · Normal</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Blood Sugar</div>
+          <div class="metric-value">94</div>
+          <div class="metric-unit">mg/dL · Normal</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Risk Score</div>
+          <div class="metric-value">28<span style="font-size:1rem">%</span></div>
+          <div class="metric-unit">Low risk zone</div>
+        </div>
+      </div>
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-label">
+          <span>Overall Risk</span><span style="color:var(--accent)">28%</span>
+        </div>
+        <div class="risk-bar-track">
+          <div class="risk-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="risk-result">
+        <div class="risk-icon">✓</div>
+        <div class="risk-text">
+          <strong>You're in the healthy zone</strong>
+          <small>Keep up your current lifestyle habits</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg">
+  <div style="text-align:center; margin-bottom:48px;">
+    <span class="section-label">Simple Process</span>
+    <h2 class="section-title" style="color:#fff">How ChronicCare Works</h2>
+    <p class="section-desc" style="margin:0 auto; color:rgba(255,255,255,0.7)">Four steps to understanding your health risk in under a minute</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">📋</div>
+      <h3>Enter Your Data</h3>
+      <p>Input basic health metrics: age, weight, height, blood pressure, blood sugar, and lifestyle factors.</p>
+    </div>
+    <div class="step-card reveal delay-1">
+      <div class="step-num">02</div>
+      <div class="step-icon">⚙️</div>
+      <h3>Rule Engine Analysis</h3>
+      <p>Our JavaScript-powered rule engine processes your data against WHO & AHA clinical thresholds instantly.</p>
+    </div>
+    <div class="step-card reveal delay-2">
+      <div class="step-num">03</div>
+      <div class="step-icon">📊</div>
+      <h3>Risk Classification</h3>
+      <p>Receive a clear Low, Medium, or High risk categorization with a comprehensive breakdown of each metric.</p>
+    </div>
+    <div class="step-card reveal delay-3">
+      <div class="step-num">04</div>
+      <div class="step-icon">💡</div>
+      <h3>Personalized Tips</h3>
+      <p>Get actionable, evidence-based health recommendations tailored to your specific risk profile.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+  <div style="text-align:center; margin-bottom:12px;">
+    <span class="section-label">What We Offer</span>
+    <h2 class="section-title">Built for <em>Real Insights</em></h2>
+    <p class="section-desc" style="margin:0 auto 48px;">Every feature is designed to make health awareness accessible to everyone.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon green">🎯</div>
+      <h3>Instant Risk Assessment</h3>
+      <p>Get a comprehensive chronic disease risk score in seconds — no waiting, no account required. Privacy-first by design.</p>
+    </div>
+    <div class="feature-card reveal delay-1">
+      <div class="feature-icon blue">📐</div>
+      <h3>WHO & AHA Standards</h3>
+      <p>Clinical thresholds are sourced from the World Health Organization and American Heart Association for accuracy.</p>
+    </div>
+    <div class="feature-card reveal delay-2">
+      <div class="feature-icon orange">🎨</div>
+      <h3>Color-Coded Results</h3>
+      <p>Green, Yellow, and Red indicators make complex medical data immediately understandable at a glance.</p>
+    </div>
+    <div class="feature-card reveal delay-3">
+      <div class="feature-icon red">💊</div>
+      <h3>Preventive Health Tips</h3>
+      <p>Personalized, actionable recommendations based on your specific risk factors and lifestyle choices.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon purple">🏃</div>
+      <h3>Lifestyle Analysis</h3>
+      <p>Goes beyond numbers — factors in smoking, physical activity, alcohol consumption, and family history.</p>
+    </div>
+    <div class="feature-card reveal delay-1">
+      <div class="feature-icon teal">📱</div>
+      <h3>Mobile-First Design</h3>
+      <p>Fully responsive and accessible on any device — smartphone, tablet, or desktop browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DISEASE INFO STRIP -->
+<section style="background: var(--bg-card); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <span class="section-label">What We Screen For</span>
+  <h2 class="section-title">Chronic Diseases We <em>Help Detect</em></h2>
+  <div class="info-cards">
+    <div class="info-card reveal">
+      <h4>🩸 Type 2 Diabetes</h4>
+      <p>Detected through fasting or post-meal blood glucose levels. Risk factors include high BMI, sedentary lifestyle, and family history. Early detection can reverse prediabetes.</p>
+    </div>
+    <div class="info-card warn reveal delay-1">
+      <h4>❤️ Hypertension</h4>
+      <p>Screened via systolic and diastolic blood pressure readings. Often called the "silent killer" — most people have no symptoms until complications arise.</p>
+    </div>
+    <div class="info-card danger reveal delay-2">
+      <h4>⚖️ Obesity-Related Conditions</h4>
+      <p>BMI-based assessment linked to diabetes, cardiovascular disease, sleep apnea, and joint disorders. Early weight management dramatically reduces long-term risk.</p>
+    </div>
+    <div class="info-card reveal delay-3">
+      <h4>🫀 Cardiovascular Risk</h4>
+      <p>Combined analysis of blood pressure, BMI, glucose, smoking, and activity levels to estimate overall heart disease and stroke risk probability.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <span class="section-label" style="color:rgba(255,255,255,0.8); background:rgba(255,255,255,0.1)">Free & Instant</span>
+  <h2 class="section-title">Ready to Know Your Risk?</h2>
+  <p>It takes less than 60 seconds. No account needed. No data stored. Just clear, honest health insights.</p>
+  <a href="checker.html" class="btn-accent">🔍 Start My Free Assessment</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+        </div>
+        <span class="nav-logo-text">Chronic<span>Care</span></span>
+      </a>
+      <p>An educational health screening tool developed at K.R. Mangalam University. Not a substitute for professional medical advice.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Tool</h5>
+      <ul>
+        <li><a href="checker.html">Risk Checker</a></li>
+        <li><a href="learn.html">Health Info</a></li>
+        <li><a href="learn.html#bmi">BMI Guide</a></li>
+        <li><a href="learn.html#bp">Blood Pressure</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Project</h5>
+      <ul>
+        <li><a href="about.html">About ChronicCare</a></li>
+        <li><a href="team.html">Our Team</a></li>
+        <li><a href="about.html#methodology">Methodology</a></li>
+        <li><a href="about.html#timeline">Timeline</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="disclaimer.html">Medical Disclaimer</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ChronicCare · K.R. Mangalam University · All rights reserved</span>
+    <span>For educational purposes only · <a href="disclaimer.html">Medical Disclaimer</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

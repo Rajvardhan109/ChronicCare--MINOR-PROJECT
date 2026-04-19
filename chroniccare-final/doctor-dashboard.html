@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Dashboard — ChronicCare</title>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>"/>
+</head>
+<body>
+<div class="dash-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div>
+        <span class="sidebar-logo-text">Chronic<span>Care</span></span>
+      </a>
+      <span class="sidebar-role-badge">🩺 Doctor</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <button class="sidebar-link active" onclick="showPage('overview')"><span class="sidebar-icon">📊</span> Overview</button>
+      <button class="sidebar-link" onclick="showPage('patients')"><span class="sidebar-icon">🧑‍⚕️</span> My Patients</button>
+      <button class="sidebar-link" onclick="showPage('records')"><span class="sidebar-icon">📋</span> Health Records</button>
+      <button class="sidebar-link" onclick="showPage('alerts')"><span class="sidebar-icon">⚠️</span> Risk Alerts <span class="sidebar-badge" id="alertBadge">0</span></button>
+      <div class="sidebar-section-label">Tools</div>
+      <button class="sidebar-link" onclick="showPage('addrecord')"><span class="sidebar-icon">➕</span> Add Record</button>
+      <button class="sidebar-link" onclick="showPage('profile')"><span class="sidebar-icon">👤</span> My Profile</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">DR</div>
+        <div><div class="sidebar-user-name" id="sidebarName">Doctor</div><div class="sidebar-user-role" id="sidebarSpec">Specialist</div></div>
+      </div>
+      <button class="logout-btn" onclick="AUTH.logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="topbar-title" id="topbarTitle">Overview</div>
+          <div class="topbar-breadcrumb">Doctor Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-notif">🔔<span class="notif-dot" id="notifDot" style="display:none"></span></div>
+        <div class="topbar-user-pill">
+          <div class="topbar-avatar" id="topbarAvatar">DR</div>
+          <span class="topbar-user-name" id="topbarName">Doctor</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <div class="page-content" id="page-overview">
+      <div class="stats-grid" id="docStats"></div>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">🧑‍⚕️ My Patients</span>
+            <button class="btn-sm outline" onclick="showPage('patients')">View All</button>
+          </div>
+          <div class="dash-card-body" style="padding:0">
+            <table class="dash-table" id="myPatientsPreview"><thead><tr><th>Patient</th><th>Last Risk</th><th>Last Check</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">⚠️ High-Risk Alerts</span></div>
+          <div class="dash-card-body" id="alertsPreview"></div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-header"><span class="dash-card-title">📊 Patient Risk Overview</span></div>
+        <div class="dash-card-body" id="riskOverview"></div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page-content hidden" id="page-patients">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;">My Patients</h2>
+        <div style="display:flex;gap:10px;">
+          <div class="search-bar"><span class="search-icon">🔍</span><input class="form-control" id="patSearch" placeholder="Search..." oninput="renderMyPatients()" style="padding-left:34px;width:200px"/></div>
+          <select class="form-control" id="riskFilter" onchange="renderMyPatients()" style="width:auto">
+            <option value="">All Risk</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div id="myPatientsList"></div>
+    </div>
+
+    <!-- RECORDS -->
+    <div class="page-content hidden" id="page-records">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">All Health Records</h2>
+      <div class="dash-card"><div class="dash-card-body" style="padding:0">
+        <table class="dash-table" id="allRecords"><thead><tr><th>Patient</th><th>Date</th><th>BMI</th><th>Blood Pressure</th><th>Glucose</th><th>Risk</th><th>Score</th><th></th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page-content hidden" id="page-alerts">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">⚠️ Risk Alerts</h2>
+      <div id="alertsList"></div>
+    </div>
+
+    <!-- ADD RECORD -->
+    <div class="page-content hidden" id="page-addrecord">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">➕ Add Health Record</h2>
+      <div style="max-width:660px;">
+        <div class="dash-card">
+          <div class="dash-card-body">
+            <div class="alert alert-success" id="addRecSuccess" style="display:none">✅ Record added successfully!</div>
+            <div class="form-group">
+              <label>Select Patient</label>
+              <select id="recPatient" class="form-control">
+                <option value="">Choose a patient...</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Weight (kg)</label><input type="number" id="recWeight" class="form-control" placeholder="e.g. 72" step="0.1"/></div>
+              <div class="form-group"><label>Height (cm)</label><input type="number" id="recHeight" class="form-control" placeholder="e.g. 170" step="0.1"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Systolic BP (mmHg)</label><input type="number" id="recSys" class="form-control" placeholder="e.g. 125"/></div>
+              <div class="form-group"><label>Diastolic BP (mmHg)</label><input type="number" id="recDia" class="form-control" placeholder="e.g. 82"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Blood Glucose (mg/dL)</label><input type="number" id="recGluc" class="form-control" placeholder="e.g. 98"/></div>
+              <div class="form-group"><label>Test Type</label><select id="recGlucType" class="form-control"><option value="fasting">Fasting</option><option value="postmeal">Post-meal</option><option value="random">Random</option></select></div>
+            </div>
+            <div class="form-group"><label>Notes (optional)</label><textarea id="recNotes" class="form-control" placeholder="Clinical observations..." style="min-height:80px"></textarea></div>
+            <button class="btn-lg primary" onclick="submitRecord()">💾 Save Health Record</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page-content hidden" id="page-profile">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">My Profile</h2>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-body">
+            <div style="text-align:center;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+              <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#fff;margin:0 auto 12px" id="profileAvatar">DR</div>
+              <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--primary)" id="profileName">Doctor</div>
+              <div style="font-size:0.82rem;color:var(--text-muted)" id="profileSpec">Specialist</div>
+            </div>
+            <div class="form-group"><label>Full Name</label><input type="text" class="form-control" id="profName"/></div>
+            <div class="form-group"><label>Email</label><input type="email" class="form-control" id="profEmail"/></div>
+            <div class="form-group"><label>Specialization</label><input type="text" class="form-control" id="profSpec"/></div>
+            <div class="form-group"><label>Phone</label><input type="text" class="form-control" id="profPhone"/></div>
+            <div class="form-group"><label>New Password <span style="font-weight:400;color:var(--text-muted)">(leave blank to keep)</span></label><input type="password" class="form-control" id="profPass"/></div>
+            <button class="btn-sm primary" style="padding:11px 24px" onclick="saveProfile()">💾 Save Profile</button>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">📊 My Statistics</span></div>
+          <div class="dash-card-body" id="docStats2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT DETAIL MODAL -->
+<div class="modal-overlay" id="patientModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="patModalTitle">Patient Details</span>
+      <button class="modal-close" onclick="closeModal('patientModal')">✕</button>
+    </div>
+    <div id="patModalContent"></div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+AUTH.requireAuth(['doctor']);
+let docUser = AUTH.getCurrentUser();
+
+function refreshUser() { docUser = AUTH.getCurrentUser(); }
+
+document.getElementById('sidebarName').textContent = docUser.name;
+document.getElementById('sidebarAvatar').textContent = docUser.avatar;
+document.getElementById('sidebarSpec').textContent = docUser.specialization || 'General Practice';
+document.getElementById('topbarName').textContent = docUser.name;
+document.getElementById('topbarAvatar').textContent = docUser.avatar;
+
+function getMyPatients() {
+  const users = AUTH.getUsers();
+  return users.filter(u => u.role==='patient' && u.doctorId===docUser.id);
+}
+
+function avatarColor(name) {
+  const colors=['#0a3d2e','#1a5276','#7b241c','#6c3483','#1e8449','#784212'];
+  let h=0; for(const c of name) h+=c.charCodeAt(0);
+  return colors[h%colors.length];
+}
+
+function getRiskBadge(risk) {
+  const map={low:'<span class="badge badge-low">🟢 Low</span>',medium:'<span class="badge badge-medium">🟡 Moderate</span>',high:'<span class="badge badge-high">🔴 High</span>'};
+  return map[risk]||'<span class="badge">—</span>';
+}
+
+function computeRisk(w,h,sys,dia,gluc) {
+  const hm=h/100, bmi=w/(hm*hm);
+  let score=0;
+  if(bmi<18.5||bmi>=30) score+=3; else if(bmi>=25) score+=2;
+  if(sys>=180||dia>=120) score+=5; else if(sys>=140||dia>=90) score+=4; else if(sys>=130||dia>=80) score+=2; else if(sys>=120) score+=1;
+  if(gluc>=126) score+=4; else if(gluc>=100) score+=2; else if(gluc<70) score+=2;
+  const pct=Math.round(score/21*100);
+  const risk=pct<=25?'low':pct<=55?'medium':'high';
+  return {bmi:bmi.toFixed(1),score:pct,risk};
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page-content').forEach(p=>p.classList.add('hidden'));
+  document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+id).classList.remove('hidden');
+  event?.target?.closest('.sidebar-link')?.classList.add('active');
+  const titles={overview:'Overview',patients:'My Patients',records:'Health Records',alerts:'Risk Alerts',addrecord:'Add Record',profile:'My Profile'};
+  document.getElementById('topbarTitle').textContent=titles[id]||id;
+  if(id==='overview') renderOverview();
+  if(id==='patients') renderMyPatients();
+  if(id==='records') renderAllRecords();
+  if(id==='alerts') renderAlerts();
+  if(id==='addrecord') populatePatientDropdown();
+  if(id==='profile') renderProfile();
+}
+
+function renderOverview() {
+  refreshUser();
+  const patients=getMyPatients();
+  const allRecs=patients.flatMap(p=>p.records||[]);
+  const highRisk=patients.filter(p=>p.records?.length && p.records.at(-1).risk==='high');
+  document.getElementById('alertBadge').textContent=highRisk.length||'';
+  if(highRisk.length) { document.getElementById('notifDot').style.display='block'; }
+  document.getElementById('docStats').innerHTML=[
+    {icon:'🧑‍⚕️',label:'My Patients',val:patients.length,color:'green'},
+    {icon:'📋',label:'Total Records',val:allRecs.length,color:'blue'},
+    {icon:'⚠️',label:'High Risk',val:highRisk.length,color:'red'},
+    {icon:'✅',label:'Low Risk',val:patients.filter(p=>p.records?.length&&p.records.at(-1).risk==='low').length,color:'green'},
+  ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.color}">${s.icon}</div><div><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div></div></div>`).join('');
+
+  const tbody=document.querySelector('#myPatientsPreview tbody');
+  tbody.innerHTML=patients.slice(0,5).map(p=>{
+    const last=p.records?.at(-1);
+    return `<tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(p.name)}">${p.avatar}</div>${p.name}</div></td>
+      <td>${last?getRiskBadge(last.risk):'<span style="color:var(--text-muted)">No data</span>'}</td>
+      <td style="font-size:0.8rem;color:var(--text-muted)">${last?.date||'—'}</td>
+      <td><button class="btn-sm blue" onclick="viewPatient('${p.id}')">View</button></td></tr>`;
+  }).join('')||'<tr><td colspan="4"><div class="empty-state"><div class="empty-state-icon">🧑‍⚕️</div><h4>No patients yet</h4></div></td></tr>';
+
+  document.getElementById('alertsPreview').innerHTML=highRisk.length?highRisk.map(p=>{
+    const last=p.records.at(-1);
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(232,64,87,0.06);border-radius:10px;border:1px solid rgba(232,64,87,0.15);margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;"><div class="mini-avatar" style="background:${avatarColor(p.name)}">${p.avatar}</div><div><div style="font-weight:600;font-size:0.85rem">${p.name}</div><div style="font-size:0.75rem;color:var(--text-muted)">Score: ${last.score}% · ${last.date}</div></div></div>
+      <button class="btn-sm danger" onclick="viewPatient('${p.id}')">Review</button></div>`;
+  }).join(''):'<div class="empty-state"><div class="empty-state-icon">✅</div><h4>No high-risk alerts</h4><p>All your patients are in safe zones</p></div>';
+
+  document.getElementById('riskOverview').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;">
+  ${patients.map(p=>{const last=p.records?.at(-1);const pct=last?.score||0;const risk=last?.risk||'low';return `<div style="display:flex;align-items:center;gap:14px;"><div style="width:120px;font-size:0.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div><div style="flex:1"><div class="progress-bar"><div class="progress-fill ${risk}" style="width:${pct}%"></div></div></div><div style="width:60px;text-align:right">${getRiskBadge(risk)}</div></div>`;}).join('')||'<div class="empty-state"><div class="empty-state-icon">📊</div><h4>No patient data yet</h4></div>'}</div>`;
+}
+
+function renderMyPatients() {
+  const q=(document.getElementById('patSearch')?.value||'').toLowerCase();
+  const rf=document.getElementById('riskFilter')?.value||'';
+  const patients=getMyPatients().filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!rf||p.records?.at(-1)?.risk===rf));
+  document.getElementById('myPatientsList').innerHTML=patients.map(p=>{
+    const recs=p.records||[];
+    const last=recs.at(-1);
+    return `<div class="dash-card" style="margin-bottom:16px;">
+      <div class="dash-card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:${avatarColor(p.name)};display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff">${p.avatar}</div>
+            <div><div style="font-family:'Playfair Display',serif;font-weight:700;color:var(--primary);font-size:1rem">${p.name}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">${p.email} · Age ${p.age||'—'} · ${p.gender||''}</div></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-sm outline" onclick="viewPatient('${p.id}')">👁 View Records</button>
+            <button class="btn-sm primary" onclick="quickAddRecord('${p.id}')">➕ Add Record</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700">Records</div><div style="font-size:1.2rem;font-weight:700;color:var(--primary)">${recs.length}</div></div>
+          <div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700">Last Risk</div><div style="margin-top:2px">${last?getRiskBadge(last.risk):'<span style="color:var(--text-muted)">—</span>'}</div></div>
+          <div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700">Last BMI</div><div style="font-size:1.2rem;font-weight:700;color:var(--primary)">${last?.bmi||'—'}</div></div>
+          <div><div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700">Last Check</div><div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px">${last?.date||'No records'}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')||'<div class="dash-card"><div class="dash-card-body"><div class="empty-state"><div class="empty-state-icon">🧑‍⚕️</div><h4>No patients found</h4><p>No patients match your current filter</p></div></div></div>';
+}
+
+function renderAllRecords() {
+  const patients=getMyPatients();
+  const rows=patients.flatMap(p=>(p.records||[]).map(r=>({...r,pName:p.name,pAvatar:p.avatar,pId:p.id})));
+  rows.sort((a,b)=>b.date.localeCompare(a.date));
+  document.querySelector('#allRecords tbody').innerHTML=rows.map(r=>`
+    <tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(r.pName)}">${r.pAvatar}</div>${r.pName}</div></td>
+    <td style="font-size:0.82rem">${r.date}</td><td>${r.bmi}</td><td>${r.systolic}/${r.diastolic} mmHg</td>
+    <td>${r.glucose} mg/dL</td><td>${getRiskBadge(r.risk)}</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:70px"><div class="progress-fill ${r.risk}" style="width:${r.score}%"></div></div>${r.score}%</div></td>
+    <td><button class="btn-sm blue" onclick="viewPatient('${r.pId}')">👁</button></td></tr>`).join()||'<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">📋</div><h4>No records</h4></div></td></tr>';
+}
+
+function renderAlerts() {
+  const highRisk=getMyPatients().filter(p=>p.records?.length&&p.records.at(-1).risk==='high');
+  const medRisk=getMyPatients().filter(p=>p.records?.length&&p.records.at(-1).risk==='medium');
+  document.getElementById('alertsList').innerHTML=(highRisk.length||medRisk.length)?[
+    ...highRisk.map(p=>({p,level:'high',msg:'Immediate attention recommended — high chronic disease risk detected.'})),
+    ...medRisk.map(p=>({p,level:'medium',msg:'Monitoring recommended — moderate risk factors detected.'}))
+  ].map(({p,level,msg})=>{
+    const last=p.records.at(-1);
+    return `<div class="dash-card" style="margin-bottom:16px;border-left:4px solid ${level==='high'?'var(--danger)':'var(--warn)'}">
+      <div class="dash-card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:1.5rem">${level==='high'?'🔴':'🟡'}</div>
+            <div><div style="font-weight:700;color:var(--primary)">${p.name}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">${msg}</div></div>
+          </div>
+          <button class="btn-sm ${level==='high'?'danger':'outline'}" onclick="viewPatient('${p.id}')">Review Patient</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:0.8rem">
+          <div><span style="color:var(--text-muted)">BMI</span><br><strong>${last.bmi}</strong></div>
+          <div><span style="color:var(--text-muted)">BP</span><br><strong>${last.systolic}/${last.diastolic}</strong></div>
+          <div><span style="color:var(--text-muted)">Glucose</span><br><strong>${last.glucose} mg/dL</strong></div>
+          <div><span style="color:var(--text-muted)">Score</span><br><strong>${last.score}%</strong></div>
+          <div><span style="color:var(--text-muted)">Date</span><br><strong>${last.date}</strong></div>
+        </div>
+      </div></div>`;
+  }).join(''):'<div class="dash-card"><div class="dash-card-body"><div class="empty-state"><div class="empty-state-icon">✅</div><h4>No active alerts</h4><p>All patients are in low risk zones</p></div></div></div>';
+}
+
+function populatePatientDropdown(selectedId='') {
+  const sel=document.getElementById('recPatient');
+  sel.innerHTML='<option value="">Choose a patient...</option>'+getMyPatients().map(p=>`<option value="${p.id}" ${p.id===selectedId?'selected':''}>${p.name}</option>`).join('');
+}
+
+function quickAddRecord(patId) {
+  showPage('addrecord');
+  setTimeout(()=>{ document.getElementById('recPatient').value=patId; }, 100);
+}
+
+function submitRecord() {
+  const patId=document.getElementById('recPatient').value;
+  const w=parseFloat(document.getElementById('recWeight').value);
+  const h=parseFloat(document.getElementById('recHeight').value);
+  const sys=parseFloat(document.getElementById('recSys').value);
+  const dia=parseFloat(document.getElementById('recDia').value);
+  const gluc=parseFloat(document.getElementById('recGluc').value);
+  if(!patId||!w||!h||!sys||!dia||!gluc) { alert('Please fill in all fields.'); return; }
+  const {bmi,score,risk}=computeRisk(w,h,sys,dia,gluc);
+  const users=AUTH.getUsers();
+  const patIdx=users.findIndex(u=>u.id===patId);
+  if(patIdx<0) return;
+  if(!users[patIdx].records) users[patIdx].records=[];
+  users[patIdx].records.push({ date:new Date().toISOString().split('T')[0], bmi, systolic:sys, diastolic:dia, glucose:gluc, risk, score });
+  AUTH.saveUsers(users);
+  const sucEl=document.getElementById('addRecSuccess');
+  sucEl.style.display='flex';
+  setTimeout(()=>sucEl.style.display='none',3000);
+  document.getElementById('recWeight').value=''; document.getElementById('recHeight').value='';
+  document.getElementById('recSys').value=''; document.getElementById('recDia').value='';
+  document.getElementById('recGluc').value=''; document.getElementById('recNotes').value='';
+}
+
+function renderProfile() {
+  refreshUser();
+  document.getElementById('profileAvatar').textContent=docUser.avatar;
+  document.getElementById('profileName').textContent=docUser.name;
+  document.getElementById('profileSpec').textContent=docUser.specialization||'General Practice';
+  document.getElementById('profName').value=docUser.name;
+  document.getElementById('profEmail').value=docUser.email;
+  document.getElementById('profSpec').value=docUser.specialization||'';
+  document.getElementById('profPhone').value=docUser.phone||'';
+  const patients=getMyPatients();
+  const allRecs=patients.flatMap(p=>p.records||[]);
+  document.getElementById('docStats2').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px;font-size:0.88rem;">
+    ${[['My Patients',patients.length],['Total Records',allRecs.length],['Specialization',docUser.specialization||'General'],['Reg. No.',docUser.regNo||'—'],['Member Since',docUser.joined],['High Risk Patients',patients.filter(p=>p.records?.at(-1)?.risk==='high').length]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted)">${k}</span><strong>${v}</strong></div>`).join('')}</div>`;
+}
+
+function saveProfile() {
+  const users=AUTH.getUsers();
+  const idx=users.findIndex(u=>u.id===docUser.id);
+  if(idx<0) return;
+  users[idx].name=document.getElementById('profName').value;
+  users[idx].email=document.getElementById('profEmail').value;
+  users[idx].specialization=document.getElementById('profSpec').value;
+  users[idx].phone=document.getElementById('profPhone').value;
+  const np=document.getElementById('profPass').value;
+  if(np.length>=6) users[idx].password=np;
+  AUTH.saveUsers(users);
+  docUser=users[idx];
+  document.getElementById('sidebarName').textContent=docUser.name;
+  document.getElementById('sidebarAvatar').textContent=docUser.avatar;
+  document.getElementById('topbarName').textContent=docUser.name;
+  document.getElementById('topbarAvatar').textContent=docUser.avatar;
+  alert('Profile saved!');
+}
+
+function viewPatient(id) {
+  const users=AUTH.getUsers();
+  const p=users.find(u=>u.id===id);
+  if(!p) return;
+  document.getElementById('patModalTitle').textContent=p.name+' — Health History';
+  const recs=p.records||[];
+  document.getElementById('patModalContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="width:52px;height:52px;border-radius:50%;background:${avatarColor(p.name)};display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff">${p.avatar}</div>
+      <div><div style="font-weight:700;color:var(--primary)">${p.name}</div><div style="font-size:0.8rem;color:var(--text-muted)">${p.email} · Age ${p.age||'—'} · ${p.gender||''}</div></div>
+    </div>
+    ${recs.length?`<div style="font-weight:700;color:var(--primary);margin-bottom:12px">Health Timeline (${recs.length} records)</div>
+    <div class="timeline">${[...recs].reverse().map(r=>`
+      <div class="timeline-item">
+        <div class="timeline-left"><div class="timeline-dot" style="background:${r.risk==='low'?'var(--safe)':r.risk==='medium'?'var(--warn)':'var(--danger)'}"></div><div class="timeline-line-v"></div></div>
+        <div class="timeline-content">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div class="timeline-date">${r.date}</div>${getRiskBadge(r.risk)}</div>
+          <div class="timeline-metrics">
+            <div class="timeline-metric"><div class="label">BMI</div><div class="val">${r.bmi}</div></div>
+            <div class="timeline-metric"><div class="label">BP</div><div class="val" style="font-size:0.95rem">${r.systolic}/${r.diastolic}</div></div>
+            <div class="timeline-metric"><div class="label">Glucose</div><div class="val" style="font-size:0.95rem">${r.glucose}</div></div>
+          </div>
+          <div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted)">Risk Score: <div class="progress-bar" style="width:100px"><div class="progress-fill ${r.risk}" style="width:${r.score}%"></div></div> ${r.score}%</div>
+        </div>
+      </div>`).join('')}</div>`:'<div class="empty-state"><div class="empty-state-icon">📋</div><h4>No health records yet</h4></div>'}
+    <div style="margin-top:16px;display:flex;gap:8px"><button class="btn-sm primary" onclick="closeModal('patientModal');quickAddRecord('${p.id}')">➕ Add New Record</button></div>`;
+  document.getElementById('patientModal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+renderOverview();
+</script>
+</body>
+</html>

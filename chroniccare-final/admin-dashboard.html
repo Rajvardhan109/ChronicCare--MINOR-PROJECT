@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — ChronicCare</title>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>"/>
+</head>
+<body>
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div>
+        <span class="sidebar-logo-text">Chronic<span>Care</span></span>
+      </a>
+      <span class="sidebar-role-badge">🛡️ Admin</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <button class="sidebar-link active" onclick="showPage('overview')"><span class="sidebar-icon">📊</span> Overview</button>
+      <button class="sidebar-link" onclick="showPage('users')"><span class="sidebar-icon">👥</span> User Management <span class="sidebar-badge" id="pendingBadge">0</span></button>
+      <button class="sidebar-link" onclick="showPage('doctors')"><span class="sidebar-icon">🩺</span> Doctors</button>
+      <button class="sidebar-link" onclick="showPage('patients')"><span class="sidebar-icon">🧑‍⚕️</span> Patients</button>
+      <div class="sidebar-section-label">Analytics</div>
+      <button class="sidebar-link" onclick="showPage('analytics')"><span class="sidebar-icon">📈</span> Risk Analytics</button>
+      <button class="sidebar-link" onclick="showPage('reports')"><span class="sidebar-icon">📋</span> Reports</button>
+      <div class="sidebar-section-label">System</div>
+      <button class="sidebar-link" onclick="showPage('settings')"><span class="sidebar-icon">⚙️</span> Settings</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">AU</div>
+        <div><div class="sidebar-user-name" id="sidebarName">Admin</div><div class="sidebar-user-role">Administrator</div></div>
+      </div>
+      <button class="logout-btn" onclick="AUTH.logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div>
+          <div class="topbar-title" id="topbarTitle">Dashboard Overview</div>
+          <div class="topbar-breadcrumb">Admin Panel</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-notif">🔔<span class="notif-dot"></span></div>
+        <div class="topbar-user-pill">
+          <div class="topbar-avatar" id="topbarAvatar">AU</div>
+          <span class="topbar-user-name" id="topbarName">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== OVERVIEW PAGE ===== -->
+    <div class="page-content" id="page-overview">
+      <div class="stats-grid" id="adminStats"></div>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">📋 Recent Registrations</span>
+            <button class="btn-sm outline" onclick="showPage('users')">View All</button>
+          </div>
+          <div class="dash-card-body" style="padding:0">
+            <table class="dash-table" id="recentUsersTable"><thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">📊 Risk Distribution</span></div>
+          <div class="dash-card-body">
+            <div id="riskDistChart"></div>
+            <div id="riskDistLabels" style="margin-top:16px;display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-header"><span class="dash-card-title">⚠️ High-Risk Patients</span></div>
+        <div class="dash-card-body" style="padding:0">
+          <table class="dash-table" id="highRiskTable"><thead><tr><th>Patient</th><th>Last Score</th><th>Risk</th><th>Doctor</th><th>Last Check</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USERS PAGE ===== -->
+    <div class="page-content hidden" id="page-users">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;">All Users</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="search-bar"><span class="search-icon">🔍</span><input class="form-control" id="userSearch" placeholder="Search users..." oninput="renderUsersTable()" style="padding-left:34px;width:220px;"/></div>
+          <select class="form-control" id="roleFilter" onchange="renderUsersTable()" style="width:auto;padding:10px 13px;">
+            <option value="">All Roles</option><option value="admin">Admin</option><option value="doctor">Doctor</option><option value="patient">Patient</option>
+          </select>
+          <button class="btn-sm primary" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-body" style="padding:0">
+          <table class="dash-table" id="usersTable">
+            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DOCTORS PAGE ===== -->
+    <div class="page-content hidden" id="page-doctors">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;">Doctors</h2>
+        <button class="btn-sm primary" onclick="openAddUserModal('doctor')">+ Add Doctor</button>
+      </div>
+      <div class="dash-card"><div class="dash-card-body" style="padding:0"><table class="dash-table" id="doctorsTable"><thead><tr><th>Doctor</th><th>Specialization</th><th>Reg. No.</th><th>Patients</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- ===== PATIENTS PAGE ===== -->
+    <div class="page-content hidden" id="page-patients">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;">Patients</h2>
+        <button class="btn-sm primary" onclick="openAddUserModal('patient')">+ Add Patient</button>
+      </div>
+      <div class="dash-card"><div class="dash-card-body" style="padding:0"><table class="dash-table" id="patientsTable"><thead><tr><th>Patient</th><th>Age</th><th>Assigned Doctor</th><th>Records</th><th>Last Risk</th><th>Actions</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- ===== ANALYTICS PAGE ===== -->
+    <div class="page-content hidden" id="page-analytics">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">Risk Analytics</h2>
+      <div class="stats-grid" id="analyticsStats"></div>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">📊 BMI Distribution</span></div>
+          <div class="dash-card-body" id="bmiDistChart"></div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">🩸 Glucose Risk Breakdown</span></div>
+          <div class="dash-card-body" id="glucoseChart"></div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-header"><span class="dash-card-title">📋 All Health Records</span></div>
+        <div class="dash-card-body" style="padding:0"><table class="dash-table" id="allRecordsTable"><thead><tr><th>Patient</th><th>Date</th><th>BMI</th><th>BP</th><th>Glucose</th><th>Risk</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div class="page-content hidden" id="page-reports">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">Reports</h2>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">📥 Generate Report</span></div>
+          <div class="dash-card-body">
+            <div class="form-group"><label>Report Type</label><select class="form-control" id="reportType"><option>Summary Report</option><option>Patient Risk Report</option><option>Doctor Performance Report</option><option>Monthly Analytics</option></select></div>
+            <div class="form-group"><label>Date Range</label><select class="form-control"><option>Last 30 Days</option><option>Last 90 Days</option><option>This Year</option><option>All Time</option></select></div>
+            <button class="btn-sm primary" style="width:100%;padding:11px;justify-content:center;" onclick="generateReport()">📊 Generate & Download</button>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">📋 System Summary</span></div>
+          <div class="dash-card-body" id="systemSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="page-content hidden" id="page-settings">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.2rem;margin-bottom:20px;">System Settings</h2>
+      <div class="two-col">
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">👤 Admin Profile</span></div>
+          <div class="dash-card-body">
+            <div class="form-group"><label>Full Name</label><input type="text" class="form-control" id="setName"/></div>
+            <div class="form-group"><label>Email</label><input type="email" class="form-control" id="setEmail"/></div>
+            <div class="form-group"><label>New Password</label><input type="password" class="form-control" placeholder="Leave blank to keep current"/></div>
+            <button class="btn-sm primary" style="padding:10px 20px;" onclick="saveSettings()">💾 Save Changes</button>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">⚙️ System Info</span></div>
+          <div class="dash-card-body">
+            <div style="display:flex;flex-direction:column;gap:14px;font-size:0.88rem;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted)">Version</span><span style="font-weight:600;">ChronicCare v2.0</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted)">Storage</span><span style="font-weight:600;">Client-side (localStorage)</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted)">Data Sources</span><span style="font-weight:600;">WHO · AHA · ADA</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted)">Institution</span><span style="font-weight:600;">K.R. Mangalam University</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted)">Last Updated</span><span style="font-weight:600;">April 2026</span></div>
+              <hr style="border:none;border-top:1px solid var(--border);"/>
+              <button class="btn-sm danger" style="width:100%;padding:10px;justify-content:center;" onclick="if(confirm('Reset ALL demo data?')){localStorage.removeItem('cc_users');AUTH.init();location.reload();}">🔄 Reset Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New User</span>
+      <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" id="muName" class="form-control" placeholder="Full name"/></div>
+      <div class="form-group"><label>Role</label><select id="muRole" class="form-control" onchange="toggleModalFields()"><option value="patient">Patient</option><option value="doctor">Doctor</option><option value="admin">Admin</option></select></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="muEmail" class="form-control" placeholder="email@example.com"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Password</label><input type="password" id="muPass" class="form-control" placeholder="Password"/></div>
+      <div class="form-group" id="muAgeGroup"><label>Age</label><input type="number" id="muAge" class="form-control" placeholder="Age"/></div>
+    </div>
+    <div class="form-group" id="muSpecGroup" style="display:none"><label>Specialization</label><input type="text" id="muSpec" class="form-control" placeholder="e.g. Cardiology"/></div>
+    <div class="alert alert-error" id="muError" style="display:none"></div>
+    <button class="btn-lg primary" onclick="addUser()" style="margin-top:8px">Create User</button>
+  </div>
+</div>
+
+<!-- VIEW USER MODAL -->
+<div class="modal-overlay" id="viewUserModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title" id="viewModalTitle">User Details</span>
+      <button class="modal-close" onclick="closeModal('viewUserModal')">✕</button>
+    </div>
+    <div id="viewUserContent"></div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+AUTH.requireAuth(['admin']);
+
+const user = AUTH.getCurrentUser();
+document.getElementById('sidebarName').textContent = user.name;
+document.getElementById('sidebarAvatar').textContent = user.avatar;
+document.getElementById('topbarName').textContent = user.name;
+document.getElementById('topbarAvatar').textContent = user.avatar;
+document.getElementById('setName').value = user.name;
+document.getElementById('setEmail').value = user.email;
+
+// ===== PAGES =====
+function showPage(id) {
+  document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-'+id).classList.remove('hidden');
+  event?.target?.closest('.sidebar-link')?.classList.add('active');
+  const titles = { overview:'Dashboard Overview', users:'User Management', doctors:'Doctors', patients:'Patients', analytics:'Risk Analytics', reports:'Reports', settings:'Settings' };
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+  if (id==='overview') renderOverview();
+  if (id==='users') renderUsersTable();
+  if (id==='doctors') renderDoctorsTable();
+  if (id==='patients') renderPatientsTable();
+  if (id==='analytics') renderAnalytics();
+  if (id==='reports') renderSystemSummary();
+}
+
+function getUsers() { return AUTH.getUsers(); }
+function getPatients() { return getUsers().filter(u=>u.role==='patient'); }
+function getDoctors() { return getUsers().filter(u=>u.role==='doctor'); }
+
+function getRiskBadge(risk) {
+  const map = { low:'<span class="badge badge-low">🟢 Low</span>', medium:'<span class="badge badge-medium">🟡 Moderate</span>', high:'<span class="badge badge-high">🔴 High</span>' };
+  return map[risk] || '<span class="badge">—</span>';
+}
+
+function avatarColor(name) {
+  const colors = ['#0a3d2e','#1a5276','#7b241c','#6c3483','#1e8449','#784212'];
+  let h = 0; for(const c of name) h += c.charCodeAt(0);
+  return colors[h % colors.length];
+}
+
+// ===== OVERVIEW =====
+function renderOverview() {
+  const patients = getPatients(), doctors = getDoctors(), users = getUsers();
+  const allRecords = patients.flatMap(p=>(p.records||[]).map(r=>({...r,patId:p.id})));
+  const highRisk = patients.filter(p=>(p.records||[]).length && p.records[p.records.length-1].risk==='high');
+  const pending = users.filter(u=>u.status==='pending').length;
+  document.getElementById('pendingBadge').textContent = pending || '';
+  document.getElementById('adminStats').innerHTML = [
+    { icon:'👥', label:'Total Users', val:users.length, color:'green', delta:'↑ Active system' },
+    { icon:'🩺', label:'Doctors', val:doctors.length, color:'blue', delta:`${doctors.filter(d=>d.status==='active').length} active` },
+    { icon:'🧑‍⚕️', label:'Patients', val:patients.length, color:'orange', delta:`${allRecords.length} total records` },
+    { icon:'⚠️', label:'High-Risk', val:highRisk.length, color:'red', delta:'Needs attention' },
+  ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.color}">${s.icon}</div><div><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div><div class="stat-delta up">${s.delta}</div></div></div>`).join('');
+
+  const tbody = document.querySelector('#recentUsersTable tbody');
+  tbody.innerHTML = [...users].sort((a,b)=>b.joined.localeCompare(a.joined)).slice(0,6).map(u=>`
+    <tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(u.name)}">${u.avatar}</div>${u.name}</div></td>
+    <td><span class="badge badge-${u.role}">${u.role}</span></td><td>${u.joined}</td>
+    <td><span class="badge badge-active">active</span></td></tr>`).join('');
+
+  // Risk dist chart
+  const low = patients.filter(p=>p.records?.length && p.records.at(-1).risk==='low').length;
+  const med = patients.filter(p=>p.records?.length && p.records.at(-1).risk==='medium').length;
+  const high = patients.filter(p=>p.records?.length && p.records.at(-1).risk==='high').length;
+  const total = low+med+high || 1;
+  document.getElementById('riskDistChart').innerHTML = `
+    <div style="display:flex;gap:6px;height:80px;align-items:flex-end;">
+      <div style="flex:${low};background:var(--safe);border-radius:6px 6px 0 0;min-width:10px;transition:all 0.8s"></div>
+      <div style="flex:${med};background:var(--warn);border-radius:6px 6px 0 0;min-width:10px;transition:all 0.8s"></div>
+      <div style="flex:${high};background:var(--danger);border-radius:6px 6px 0 0;min-width:10px;transition:all 0.8s"></div>
+    </div>`;
+  document.getElementById('riskDistLabels').innerHTML = [
+    { label:'Low Risk', count:low, pct:Math.round(low/total*100), color:'var(--safe)' },
+    { label:'Moderate Risk', count:med, pct:Math.round(med/total*100), color:'var(--warn)' },
+    { label:'High Risk', count:high, pct:Math.round(high/total*100), color:'var(--danger)' },
+  ].map(r=>`<div><div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;"><span style="font-weight:600;color:var(--text)">${r.label}</span><span style="color:var(--text-muted)">${r.count} (${r.pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${r.pct}%;background:${r.color}"></div></div></div>`).join('');
+
+  const highTbody = document.querySelector('#highRiskTable tbody');
+  highTbody.innerHTML = highRisk.length ? highRisk.map(p=>{
+    const rec = p.records.at(-1);
+    const doc = getUsers().find(u=>u.id===p.doctorId);
+    return `<tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(p.name)}">${p.avatar}</div>${p.name}</div></td>
+      <td>${rec.score}%</td><td>${getRiskBadge('high')}</td>
+      <td>${doc?doc.name:'Unassigned'}</td><td>${rec.date}</td></tr>`;
+  }).join('') : '<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">✅</div><h4>No High-Risk Patients</h4><p>Great news!</p></div></td></tr>';
+}
+
+// ===== USERS TABLE =====
+function renderUsersTable() {
+  const q = document.getElementById('userSearch')?.value.toLowerCase() || '';
+  const rf = document.getElementById('roleFilter')?.value || '';
+  let users = getUsers().filter(u=> (!q||(u.name+u.email).toLowerCase().includes(q)) && (!rf||u.role===rf));
+  document.querySelector('#usersTable tbody').innerHTML = users.map(u=>`
+    <tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(u.name)}">${u.avatar}</div>${u.name}</div></td>
+    <td style="font-size:0.82rem;color:var(--text-muted)">${u.email}</td>
+    <td><span class="badge badge-${u.role}">${u.role}</span></td>
+    <td style="font-size:0.82rem">${u.joined}</td>
+    <td><span class="badge badge-active">active</span></td>
+    <td style="display:flex;gap:6px;padding:12px 16px"><button class="btn-sm blue" onclick="viewUser('${u.id}')">👁 View</button><button class="btn-sm danger" onclick="deleteUser('${u.id}','${u.name}')">🗑 Del</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">🔍</div><h4>No users found</h4></div></td></tr>';
+}
+
+function renderDoctorsTable() {
+  const doctors = getDoctors();
+  document.querySelector('#doctorsTable tbody').innerHTML = doctors.map(d=>`
+    <tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(d.name)}">${d.avatar}</div><div><div>${d.name}</div><div style="font-size:0.72rem;color:var(--text-muted)">${d.email}</div></div></div></td>
+    <td>${d.specialization||'General'}</td><td style="font-size:0.82rem">${d.regNo||'—'}</td>
+    <td><span class="badge badge-patient">${(d.patients||[]).length} patients</span></td>
+    <td><span class="badge badge-active">active</span></td>
+    <td><button class="btn-sm blue" onclick="viewUser('${d.id}')">👁 View</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">🩺</div><h4>No doctors yet</h4></div></td></tr>';
+}
+
+function renderPatientsTable() {
+  const patients = getPatients();
+  document.querySelector('#patientsTable tbody').innerHTML = patients.map(p=>{
+    const doc = getUsers().find(u=>u.id===p.doctorId);
+    const lastRec = (p.records||[]).at(-1);
+    return `<tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(p.name)}">${p.avatar}</div><div><div>${p.name}</div><div style="font-size:0.72rem;color:var(--text-muted)">${p.email}</div></div></div></td>
+      <td>${p.age||'—'}</td><td>${doc?doc.name:'<span style="color:var(--text-muted)">Unassigned</span>'}</td>
+      <td>${(p.records||[]).length} records</td>
+      <td>${lastRec?getRiskBadge(lastRec.risk):'<span style="color:var(--text-muted)">No data</span>'}</td>
+      <td style="display:flex;gap:6px;padding:12px 16px"><button class="btn-sm blue" onclick="viewUser('${p.id}')">👁 View</button><button class="btn-sm danger" onclick="deleteUser('${p.id}','${p.name}')">🗑</button></td></tr>`;
+  }).join('') || '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">🧑‍⚕️</div><h4>No patients yet</h4></div></td></tr>';
+}
+
+// ===== ANALYTICS =====
+function renderAnalytics() {
+  const patients = getPatients();
+  const allRecords = patients.flatMap(p=>(p.records||[]));
+  const low=allRecords.filter(r=>r.risk==='low').length, med=allRecords.filter(r=>r.risk==='medium').length, high=allRecords.filter(r=>r.risk==='high').length;
+  const avgBmi = allRecords.length ? (allRecords.reduce((a,r)=>a+(r.bmi||0),0)/allRecords.length).toFixed(1) : '—';
+  const avgGluc = allRecords.length ? Math.round(allRecords.reduce((a,r)=>a+(r.glucose||0),0)/allRecords.length) : '—';
+  document.getElementById('analyticsStats').innerHTML = [
+    { icon:'📊', label:'Total Records', val:allRecords.length, color:'green' },
+    { icon:'⚖️', label:'Avg BMI', val:avgBmi, color:'blue' },
+    { icon:'🩸', label:'Avg Glucose', val:avgGluc+' mg/dL', color:'orange' },
+    { icon:'⚠️', label:'High Risk Records', val:high, color:'red' },
+  ].map(s=>`<div class="stat-card"><div class="stat-icon ${s.color}">${s.icon}</div><div><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div></div></div>`).join('');
+
+  const bmiRanges = [{label:'Underweight',count:allRecords.filter(r=>r.bmi<18.5).length,color:'var(--blue)'},{label:'Normal',count:allRecords.filter(r=>r.bmi>=18.5&&r.bmi<25).length,color:'var(--safe)'},{label:'Overweight',count:allRecords.filter(r=>r.bmi>=25&&r.bmi<30).length,color:'var(--warn)'},{label:'Obese',count:allRecords.filter(r=>r.bmi>=30).length,color:'var(--danger)'}];
+  const maxBmi = Math.max(...bmiRanges.map(b=>b.count),1);
+  document.getElementById('bmiDistChart').innerHTML = `<div style="display:flex;gap:8px;height:100px;align-items:flex-end;margin-bottom:12px;">${bmiRanges.map(b=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">${b.count}</div><div style="width:100%;height:${Math.max(b.count/maxBmi*80,4)}px;background:${b.color};border-radius:4px 4px 0 0;"></div></div>`).join('')}</div>${bmiRanges.map(b=>`<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;margin-bottom:6px;"><div style="width:10px;height:10px;border-radius:2px;background:${b.color};flex-shrink:0"></div>${b.label}: <strong>${b.count}</strong></div>`).join('')}`;
+
+  const glucRanges = [{label:'Normal (<100)',count:allRecords.filter(r=>r.glucose<100).length,color:'var(--safe)'},{label:'Prediabetes (100-125)',count:allRecords.filter(r=>r.glucose>=100&&r.glucose<126).length,color:'var(--warn)'},{label:'Diabetic (≥126)',count:allRecords.filter(r=>r.glucose>=126).length,color:'var(--danger)'}];
+  const maxG = Math.max(...glucRanges.map(g=>g.count),1);
+  document.getElementById('glucoseChart').innerHTML = `<div style="display:flex;gap:12px;height:100px;align-items:flex-end;margin-bottom:12px;">${glucRanges.map(g=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:0.7rem;color:var(--text-muted);font-weight:600">${g.count}</div><div style="width:100%;height:${Math.max(g.count/maxG*80,4)}px;background:${g.color};border-radius:4px 4px 0 0;"></div></div>`).join('')}</div>${glucRanges.map(g=>`<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;margin-bottom:6px;"><div style="width:10px;height:10px;border-radius:2px;background:${g.color};flex-shrink:0"></div>${g.label}: <strong>${g.count}</strong></div>`).join('')}`;
+
+  const tbody = document.querySelector('#allRecordsTable tbody');
+  const allWithNames = patients.flatMap(p=>(p.records||[]).map(r=>({...r,name:p.name,avatar:p.avatar})));
+  tbody.innerHTML = allWithNames.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`
+    <tr><td><div class="avatar-cell"><div class="mini-avatar" style="background:${avatarColor(r.name)}">${r.avatar}</div>${r.name}</div></td>
+    <td>${r.date}</td><td>${r.bmi}</td><td>${r.systolic}/${r.diastolic}</td><td>${r.glucose} mg/dL</td>
+    <td>${getRiskBadge(r.risk)}</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="progress-bar" style="width:70px"><div class="progress-fill ${r.risk}" style="width:${r.score}%"></div></div><span style="font-size:0.78rem">${r.score}%</span></div></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">📋</div><h4>No records yet</h4></div></td></tr>';
+}
+
+function renderSystemSummary() {
+  const users = getUsers(), patients = getPatients(), doctors = getDoctors();
+  const allRecords = patients.flatMap(p=>p.records||[]);
+  document.getElementById('systemSummary').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:0.88rem;">
+      ${[['Total Users',users.length],['Doctors',doctors.length],['Patients',patients.length],['Health Records',allRecords.length],['High Risk Cases',allRecords.filter(r=>r.risk==='high').length],['Low Risk Records',allRecords.filter(r=>r.risk==='low').length]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted)">${k}</span><strong>${v}</strong></div>`).join('')}
+    </div>`;
+}
+
+// ===== VIEW USER =====
+function viewUser(id) {
+  const u = getUsers().find(x=>x.id===id);
+  if (!u) return;
+  document.getElementById('viewModalTitle').textContent = u.name;
+  const records = u.records || [];
+  document.getElementById('viewUserContent').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+      <div style="width:60px;height:60px;border-radius:50%;background:${avatarColor(u.name)};display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff;">${u.avatar}</div>
+      <div><div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--primary)">${u.name}</div>
+      <div style="font-size:0.82rem;color:var(--text-muted)">${u.email}</div>
+      <span class="badge badge-${u.role}" style="margin-top:4px">${u.role}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.85rem;margin-bottom:18px;">
+      ${[['ID',u.id],['Joined',u.joined],u.age?['Age',u.age]:[],u.gender?['Gender',u.gender]:[],u.specialization?['Specialization',u.specialization]:[],u.regNo?['Reg. No.',u.regNo]:[]].filter(x=>x.length).map(([k,v])=>`<div><span style="color:var(--text-muted)">${k}:</span> <strong>${v}</strong></div>`).join('')}
+    </div>
+    ${records.length ? `<div style="font-weight:700;color:var(--primary);margin-bottom:12px;">Health Records (${records.length})</div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;">
+    ${records.map(r=>`<div style="background:var(--bg);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;"><div style="font-size:0.8rem"><div style="font-weight:600;margin-bottom:2px">${r.date}</div><div style="color:var(--text-muted)">BMI ${r.bmi} · BP ${r.systolic}/${r.diastolic} · Glucose ${r.glucose}</div></div>${getRiskBadge(r.risk)}</div>`).join('')}
+    </div>` : '<div style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:20px;">No health records yet</div>'}`;
+  document.getElementById('viewUserModal').classList.add('open');
+}
+
+// ===== DELETE USER =====
+function deleteUser(id, name) {
+  if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+  const users = getUsers().filter(u=>u.id!==id);
+  AUTH.saveUsers(users);
+  renderUsersTable(); renderPatientsTable(); renderDoctorsTable();
+}
+
+// ===== ADD USER MODAL =====
+function openAddUserModal(role='patient') {
+  document.getElementById('muRole').value = role;
+  document.getElementById('muName').value=''; document.getElementById('muEmail').value=''; document.getElementById('muPass').value=''; document.getElementById('muAge').value=''; document.getElementById('muSpec').value='';
+  document.getElementById('muError').style.display='none';
+  toggleModalFields();
+  document.getElementById('addUserModal').classList.add('open');
+}
+function toggleModalFields() {
+  const role = document.getElementById('muRole').value;
+  document.getElementById('muAgeGroup').style.display = role==='patient'?'block':'none';
+  document.getElementById('muSpecGroup').style.display = role==='doctor'?'block':'none';
+}
+function addUser() {
+  const name=document.getElementById('muName').value.trim(), email=document.getElementById('muEmail').value.trim(), pass=document.getElementById('muPass').value, role=document.getElementById('muRole').value;
+  const errEl=document.getElementById('muError');
+  if (!name||!email||!pass) { errEl.textContent='Please fill all required fields.'; errEl.style.display='flex'; return; }
+  const result = AUTH.register({ name, email, password:pass, role, age:document.getElementById('muAge').value, specialization:document.getElementById('muSpec').value });
+  if (result.success) { closeModal('addUserModal'); renderUsersTable(); renderDoctorsTable(); renderPatientsTable(); renderOverview(); }
+  else { errEl.textContent=result.error; errEl.style.display='flex'; }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function generateReport() { alert('📊 Report generated! In a production system this would download a PDF/Excel file.'); }
+function saveSettings() {
+  const users = getUsers(); const idx = users.findIndex(u=>u.id===user.id);
+  if (idx>=0) { users[idx].name=document.getElementById('setName').value; AUTH.saveUsers(users); alert('Settings saved!'); }
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+renderOverview();
+</script>
+</body>
+</html>

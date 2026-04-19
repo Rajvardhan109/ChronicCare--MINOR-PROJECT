@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient Dashboard — ChronicCare</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #0a3d2e;
+      --primary-light: #145c44;
+      --accent: #2dd4a0;
+      --bg: #f4f7f5;
+      --bg-card: #ffffff;
+      --border: #e0ebe6;
+      --text: #1a2e26;
+      --text-muted: #6b8578;
+      --shadow: 0 2px 12px rgba(10,61,46,0.07);
+      --shadow-lg: 0 8px 32px rgba(10,61,46,0.12);
+      --radius: 16px;
+      --transition: all 0.2s ease;
+      --warn: #f0a500;
+      --danger: #e84057;
+      --low: #2dd4a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── LAYOUT ── */
+    .dash-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--primary);
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 28px 24px 20px;
+      font-family: 'Playfair Display', serif; font-size: 1.1rem;
+      font-weight: 700; color: #fff; text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 8px;
+    }
+    .sidebar-logo .logo-icon {
+      width: 36px; height: 36px; background: var(--accent);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-logo .logo-icon svg { fill: var(--primary); }
+    .sidebar-logo span em { color: var(--accent); font-style: normal; }
+
+    .sidebar-section { padding: 8px 16px 4px; font-size: 0.67rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); }
+
+    .sidebar-nav { list-style: none; padding: 4px 12px; }
+    .sidebar-nav li a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 10px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      font-size: 0.88rem; font-weight: 500;
+      transition: var(--transition); margin-bottom: 2px;
+    }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sidebar-nav li a.active { background: var(--accent); color: var(--primary); font-weight: 700; }
+    .sidebar-nav li a .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .sidebar-user {
+      margin-top: auto; padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-user-info {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+    }
+    .user-avatar-sm {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .sidebar-user-info .user-name { font-weight: 600; font-size: 0.85rem; color: #fff; }
+    .sidebar-user-info .user-role { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    .btn-logout {
+      display: block; width: 100%; margin-top: 10px;
+      padding: 9px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: rgba(255,255,255,0.6);
+      font-size: 0.8rem; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .btn-logout:hover { background: rgba(232,64,87,0.15); border-color: rgba(232,64,87,0.3); color: #e84057; }
+
+    /* ── MAIN ── */
+    .main-content { padding: 32px 36px; overflow-x: hidden; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+    }
+    .topbar-left h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem; font-weight: 800; color: var(--primary);
+    }
+    .topbar-left p { color: var(--text-muted); font-size: 0.88rem; margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-primary-sm {
+      background: var(--primary); color: #fff;
+      padding: 10px 18px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: var(--transition);
+    }
+    .btn-primary-sm:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+    /* ── STATS ROW ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--bg-card); border-radius: var(--radius);
+      padding: 20px 22px; border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .stat-card .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .stat-card .stat-value { font-size: 1.9rem; font-weight: 800; font-family: 'Playfair Display', serif; color: var(--primary); line-height: 1; }
+    .stat-card .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+    .stat-card .stat-badge {
+      display: inline-block; padding: 2px 9px; border-radius: 50px;
+      font-size: 0.7rem; font-weight: 700; margin-top: 8px;
+    }
+    .badge-low { background: rgba(45,212,160,0.12); color: #0a6b4a; }
+    .badge-medium { background: rgba(240,165,0,0.12); color: #7a5a00; }
+    .badge-high { background: rgba(232,64,87,0.12); color: #9a0020; }
+
+    /* ── SECTION GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-card); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-header h3 { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
+    .card-header .card-action {
+      font-size: 0.78rem; color: var(--accent); font-weight: 600; cursor: pointer;
+      text-decoration: none;
+    }
+    .card-body { padding: 18px 22px; }
+
+    /* ── RISK HISTORY TABLE ── */
+    .history-table { width: 100%; border-collapse: collapse; }
+    .history-table th {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted);
+      padding: 8px 12px; text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-table td {
+      padding: 12px 12px; font-size: 0.85rem; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table tr:hover td { background: rgba(45,212,160,0.03); }
+    .risk-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 50px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .risk-pill.low { background: rgba(45,212,160,0.12); color: #0a6b4a; }
+    .risk-pill.medium { background: rgba(240,165,0,0.12); color: #7a5a00; }
+    .risk-pill.high { background: rgba(232,64,87,0.12); color: #9a0020; }
+
+    /* ── TREND CHART ── */
+    .trend-chart { position: relative; height: 160px; margin-top: 8px; }
+    .trend-chart canvas { width: 100% !important; }
+
+    /* ── METRIC GAUGES ── */
+    .gauge-list { display: flex; flex-direction: column; gap: 14px; }
+    .gauge-item .gauge-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .gauge-item .gauge-label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    .gauge-item .gauge-value { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+    .gauge-track { height: 8px; background: var(--border); border-radius: 50px; overflow: hidden; }
+    .gauge-fill { height: 100%; border-radius: 50px; transition: width 1s ease; }
+    .gauge-fill.normal { background: var(--accent); }
+    .gauge-fill.warn { background: var(--warn); }
+    .gauge-fill.high { background: var(--danger); }
+    .gauge-item .gauge-note { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── DOCTOR CARD ── */
+    .doctor-card-inner { display: flex; align-items: center; gap: 16px; padding: 18px 22px; }
+    .doc-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+    .doc-info h4 { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .doc-info p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .doc-info .doc-spec { font-size: 0.78rem; color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+    /* ── TIPS CARD ── */
+    .tips-list-dash { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .tips-list-dash li {
+      display: flex; gap: 10px; font-size: 0.84rem; line-height: 1.5; color: var(--text-muted);
+      padding: 10px 12px; background: var(--bg); border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .tips-list-dash li::before { content: '💡'; flex-shrink: 0; }
+
+    /* ── PROFILE SECTION ── */
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .profile-field { display: flex; flex-direction: column; gap: 4px; }
+    .profile-field label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .profile-field span { font-size: 0.88rem; font-weight: 600; color: var(--primary); }
+
+    /* ── PROGRESS RING ── */
+    .risk-ring-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 22px; text-align: center;
+    }
+    .risk-ring { position: relative; width: 120px; height: 120px; }
+    .risk-ring svg { transform: rotate(-90deg); }
+    .risk-ring-label {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .risk-ring-label .ring-pct { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .risk-ring-label .ring-sub { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; }
+    .risk-ring-title { margin-top: 12px; font-weight: 700; font-size: 0.9rem; color: var(--primary); }
+    .risk-ring-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── NO DATA ── */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.88rem; line-height: 1.6; }
+
+    /* ── TABS ── */
+    .tab-bar { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+    .tab-btn {
+      flex: 1; padding: 9px 12px; border-radius: 7px; border: none;
+      background: transparent; color: var(--text-muted); font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; transition: var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── MOBILE TOGGLE ── */
+    .mobile-sidebar-toggle {
+      display: none; position: fixed; bottom: 20px; right: 20px;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none;
+      font-size: 1.4rem; cursor: pointer; z-index: 100;
+      box-shadow: 0 4px 20px rgba(10,61,46,0.3);
+    }
+
+    /* ── ALERT ── */
+    .alert-banner {
+      display: flex; gap: 12px; padding: 14px 18px; border-radius: 12px;
+      margin-bottom: 24px; font-size: 0.85rem; line-height: 1.5;
+    }
+    .alert-banner.warn { background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.25); color: #7a5a00; }
+    .alert-banner.danger { background: rgba(232,64,87,0.08); border: 1px solid rgba(232,64,87,0.2); color: #7a1020; }
+    .alert-banner.success { background: rgba(45,212,160,0.08); border: 1px solid rgba(45,212,160,0.2); color: #0a6b4a; }
+
+    @media (max-width: 900px) {
+      .dash-shell { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: -280px; z-index: 200; transition: left 0.3s ease; width: 260px; }
+      .sidebar.open { left: 0; }
+      .main-content { padding: 20px 16px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-3-1 { grid-template-columns: 1fr; }
+      .mobile-sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dash-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+      </div>
+      <span>Chronic<em>Care</em></span>
+    </a>
+
+    <p class="sidebar-section">Main</p>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showTab('overview'); return false;"><span class="nav-icon">🏠</span> Overview</a></li>
+      <li><a href="#" onclick="showTab('history'); return false;"><span class="nav-icon">📋</span> Health Records</a></li>
+      <li><a href="#" onclick="showTab('profile'); return false;"><span class="nav-icon">👤</span> My Profile</a></li>
+    </ul>
+
+    <p class="sidebar-section">Tools</p>
+    <ul class="sidebar-nav">
+      <li><a href="checker.html"><span class="nav-icon">🔍</span> Risk Checker</a></li>
+      <li><a href="learn.html"><span class="nav-icon">📚</span> Health Info</a></li>
+    </ul>
+
+    <div class="sidebar-user">
+      <div class="sidebar-user-info">
+        <div class="user-avatar-sm" id="sidebarAvatar">--</div>
+        <div>
+          <div class="user-name" id="sidebarName">Loading...</div>
+          <div class="user-role">Patient</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="AUTH.logout()">← Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="greetingText">Good morning 👋</h1>
+        <p id="greetingDate">Loading your dashboard...</p>
+      </div>
+      <div class="topbar-actions">
+        <a href="checker.html" class="btn-primary-sm">🔍 New Assessment</a>
+      </div>
+    </div>
+
+    <!-- HIGH RISK ALERT (shown conditionally) -->
+    <div class="alert-banner danger" id="highRiskAlert" style="display:none">
+      ⚠️ <strong>Attention:</strong> Your latest assessment shows a <strong>High Risk</strong> score. Please consult your doctor or healthcare provider as soon as possible.
+    </div>
+
+    <!-- TAB PANELS -->
+    <!-- OVERVIEW TAB -->
+    <div class="tab-panel active" id="tab-overview">
+      <!-- STATS ROW -->
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card">
+          <div class="stat-label">Latest Risk Score</div>
+          <div class="stat-value" id="statScore">--</div>
+          <div class="stat-sub" id="statDate">No assessments yet</div>
+          <span class="stat-badge" id="statBadge">—</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Latest BMI</div>
+          <div class="stat-value" id="statBMI">--</div>
+          <div class="stat-sub" id="statBMISub">Not recorded</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Blood Pressure</div>
+          <div class="stat-value" id="statBP">--</div>
+          <div class="stat-sub" id="statBPSub">Not recorded</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Blood Glucose</div>
+          <div class="stat-value" id="statGlucose">--</div>
+          <div class="stat-sub" id="statGlucoseSub">Not recorded</div>
+        </div>
+      </div>
+
+      <div class="grid-3-1">
+        <!-- TREND CARD -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📈 Risk Score Trend</h3>
+            <a href="#" class="card-action" onclick="showTab('history'); return false;">Full history →</a>
+          </div>
+          <div class="card-body">
+            <div id="noTrendMsg" class="empty-state" style="display:none">
+              <div class="empty-icon">📊</div>
+              <p>No history yet.<br/>Complete your first risk assessment to see your trend.</p>
+              <a href="checker.html" style="display:inline-block;margin-top:12px;padding:9px 18px;background:var(--primary);color:#fff;border-radius:9px;font-size:0.82rem;font-weight:600;text-decoration:none;">Start Assessment →</a>
+            </div>
+            <div class="trend-chart" id="trendChartWrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RISK RING -->
+        <div class="card">
+          <div class="risk-ring-wrap">
+            <div class="risk-ring">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#e0ebe6" stroke-width="10"/>
+                <circle cx="60" cy="60" r="50" fill="none" id="ringCircle"
+                  stroke="#2dd4a0" stroke-width="10"
+                  stroke-dasharray="314"
+                  stroke-dashoffset="314"
+                  stroke-linecap="round"
+                  style="transition: stroke-dashoffset 1.2s ease, stroke 0.4s ease"/>
+              </svg>
+              <div class="risk-ring-label">
+                <div class="ring-pct" id="ringPct">--</div>
+                <div class="ring-sub">RISK %</div>
+              </div>
+            </div>
+            <div class="risk-ring-title" id="ringTitle">No Data Yet</div>
+            <div class="risk-ring-desc" id="ringDesc">Complete an assessment to see your risk level</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- METRICS GAUGES -->
+        <div class="card">
+          <div class="card-header"><h3>🎯 Latest Metrics</h3></div>
+          <div class="card-body">
+            <div class="gauge-list" id="gaugeList">
+              <div class="empty-state"><div class="empty-icon">📏</div><p>No metrics recorded yet.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCTOR + TIPS -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- MY DOCTOR -->
+          <div class="card">
+            <div class="card-header"><h3>🩺 My Doctor</h3></div>
+            <div id="doctorCardContent">
+              <div class="doctor-card-inner">
+                <div class="doc-avatar" id="docAvatar">--</div>
+                <div class="doc-info">
+                  <h4 id="docName">Not Assigned</h4>
+                  <p id="docEmail">—</p>
+                  <div class="doc-spec" id="docSpec"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TIPS -->
+          <div class="card">
+            <div class="card-header"><h3>💡 Health Tips</h3></div>
+            <div class="card-body">
+              <ul class="tips-list-dash" id="tipsList">
+                <li>Maintain annual health check-ups to track your metrics over time</li>
+                <li>Stay hydrated — drink at least 8 glasses of water daily</li>
+                <li>Aim for 7-8 hours of quality sleep each night</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab-panel" id="tab-history">
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 All Health Records</h3>
+          <a href="checker.html" class="card-action">+ New Assessment</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div id="historyContent">
+            <div class="empty-state" style="padding:40px">
+              <div class="empty-icon">📋</div>
+              <p>No records found. Complete a risk assessment to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-panel" id="tab-profile">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>👤 Personal Information</h3></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+              <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;" id="profileAvatar">--</div>
+              <div>
+                <div style="font-weight:700;font-size:1.1rem;color:var(--primary);" id="profileName">--</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);" id="profileEmail">--</div>
+                <div style="margin-top:5px;display:inline-block;background:rgba(45,212,160,0.1);color:var(--accent);font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:50px;">Patient</div>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="profile-field"><label>Age</label><span id="profileAge">--</span></div>
+              <div class="profile-field"><label>Gender</label><span id="profileGender">--</span></div>
+              <div class="profile-field"><label>Phone</label><span id="profilePhone">--</span></div>
+              <div class="profile-field"><label>Joined</label><span id="profileJoined">--</span></div>
+              <div class="profile-field"><label>Total Assessments</label><span id="profileAssessments">--</span></div>
+              <div class="profile-field"><label>Member Since</label><span id="profileSince">--</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>📊 Health Summary</h3></div>
+          <div class="card-body">
+            <div id="profileHealthSummary">
+              <div class="empty-state"><div class="empty-icon">📊</div><p>Complete an assessment to see your health summary.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Mobile sidebar toggle -->
+<button class="mobile-sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<script src="js/auth.js"></script>
+<script>
+// ── AUTH GUARD ──
+AUTH.requireAuth(['patient']);
+const user = AUTH.getCurrentUser();
+if (!user) { window.location.href = 'login.html'; }
+
+// ── HELPERS ──
+function fmt(d) {
+  return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function getRiskColor(risk) {
+  return { low: '#2dd4a0', medium: '#f0a500', high: '#e84057' }[risk] || '#999';
+}
+
+function getRiskLabel(risk) {
+  return { low: 'Low Risk', medium: 'Moderate Risk', high: 'High Risk' }[risk] || '—';
+}
+
+function getBMILabel(bmi) {
+  if (bmi < 18.5) return 'Underweight';
+  if (bmi < 25) return 'Normal';
+  if (bmi < 30) return 'Overweight';
+  return 'Obese';
+}
+
+function getBMIStatus(bmi) {
+  if (bmi < 18.5 || bmi >= 25) return bmi >= 30 ? 'high' : 'warn';
+  return 'normal';
+}
+
+function getBPStatus(sys, dia) {
+  if (sys >= 140 || dia >= 90) return 'high';
+  if (sys >= 130 || dia >= 80) return 'warn';
+  return 'normal';
+}
+
+function getGlucoseStatus(g) {
+  if (g >= 126) return 'high';
+  if (g >= 100) return 'warn';
+  return 'normal';
+}
+
+// ── POPULATE UI ──
+function init() {
+  const session = AUTH.getSession();
+  const records = user.records || [];
+  const latest = records.length ? records[records.length - 1] : null;
+
+  // Sidebar & greeting
+  document.getElementById('sidebarAvatar').textContent = user.avatar || '?';
+  document.getElementById('sidebarName').textContent = user.name;
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greetingText').textContent = greet + ', ' + user.name.split(' ')[0] + ' 👋';
+  document.getElementById('greetingDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // High risk alert
+  if (latest && latest.risk === 'high') {
+    document.getElementById('highRiskAlert').style.display = 'flex';
+  }
+
+  // Stats row
+  if (latest) {
+    document.getElementById('statScore').textContent = latest.score + '%';
+    document.getElementById('statDate').textContent = fmt(latest.date);
+    const badge = document.getElementById('statBadge');
+    badge.textContent = getRiskLabel(latest.risk);
+    badge.className = 'stat-badge badge-' + latest.risk;
+
+    document.getElementById('statBMI').textContent = latest.bmi;
+    document.getElementById('statBMISub').textContent = getBMILabel(latest.bmi);
+
+    document.getElementById('statBP').textContent = latest.systolic + '/' + latest.diastolic;
+    document.getElementById('statBPSub').textContent = 'mmHg';
+
+    document.getElementById('statGlucose').textContent = latest.glucose;
+    document.getElementById('statGlucoseSub').textContent = 'mg/dL';
+  }
+
+  // Risk ring
+  if (latest) {
+    const pct = latest.score;
+    const circumference = 2 * Math.PI * 50;
+    const offset = circumference - (pct / 100) * circumference;
+    const circle = document.getElementById('ringCircle');
+    const color = getRiskColor(latest.risk);
+    setTimeout(() => {
+      circle.style.strokeDashoffset = offset;
+      circle.style.stroke = color;
+    }, 300);
+    document.getElementById('ringPct').textContent = pct + '%';
+    document.getElementById('ringTitle').textContent = getRiskLabel(latest.risk);
+    document.getElementById('ringDesc').textContent = 'Based on your latest assessment on ' + fmt(latest.date);
+    document.getElementById('ringPct').style.color = color;
+  }
+
+  // Trend chart
+  if (records.length > 0) {
+    renderTrendChart(records);
+  } else {
+    document.getElementById('trendChartWrap').style.display = 'none';
+    document.getElementById('noTrendMsg').style.display = 'block';
+  }
+
+  // Gauges
+  if (latest) {
+    const bmiStatus = getBMIStatus(latest.bmi);
+    const bpStatus = getBPStatus(latest.systolic, latest.diastolic);
+    const gluStatus = getGlucoseStatus(latest.glucose);
+
+    const bmiPct = Math.min(100, (latest.bmi / 40) * 100);
+    const bpPct = Math.min(100, ((latest.systolic - 80) / 100) * 100);
+    const gluPct = Math.min(100, ((latest.glucose - 60) / 140) * 100);
+
+    document.getElementById('gaugeList').innerHTML = `
+      <div class="gauge-item">
+        <div class="gauge-header">
+          <span class="gauge-label">BMI</span>
+          <span class="gauge-value">${latest.bmi} — ${getBMILabel(latest.bmi)}</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill ${bmiStatus}" style="width:${bmiPct}%"></div></div>
+        <div class="gauge-note">Normal: 18.5 – 24.9 (WHO Standard)</div>
+      </div>
+      <div class="gauge-item">
+        <div class="gauge-header">
+          <span class="gauge-label">Blood Pressure</span>
+          <span class="gauge-value">${latest.systolic}/${latest.diastolic} mmHg</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill ${bpStatus}" style="width:${bpPct}%"></div></div>
+        <div class="gauge-note">Normal: Below 120/80 mmHg (AHA Standard)</div>
+      </div>
+      <div class="gauge-item">
+        <div class="gauge-header">
+          <span class="gauge-label">Fasting Blood Glucose</span>
+          <span class="gauge-value">${latest.glucose} mg/dL</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill ${gluStatus}" style="width:${gluPct}%"></div></div>
+        <div class="gauge-note">Normal: Below 100 mg/dL (ADA Standard)</div>
+      </div>
+      <div class="gauge-item">
+        <div class="gauge-header">
+          <span class="gauge-label">Overall Risk Score</span>
+          <span class="gauge-value">${latest.score}%</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill ${latest.risk === 'low' ? 'normal' : latest.risk}" style="width:${latest.score}%"></div></div>
+        <div class="gauge-note">Low ≤25% · Moderate ≤55% · High >55%</div>
+      </div>
+    `;
+  }
+
+  // Doctor info
+  if (user.doctorId) {
+    const allUsers = AUTH.getUsers();
+    const doc = allUsers.find(u => u.id === user.doctorId);
+    if (doc) {
+      document.getElementById('docAvatar').textContent = doc.avatar || 'Dr';
+      document.getElementById('docName').textContent = doc.name;
+      document.getElementById('docEmail').textContent = doc.email;
+      document.getElementById('docSpec').textContent = doc.specialization || '';
+    }
+  } else {
+    document.getElementById('docName').textContent = 'No Doctor Assigned';
+    document.getElementById('docEmail').textContent = 'Contact admin to get assigned';
+    document.getElementById('docAvatar').textContent = '?';
+  }
+
+  // Tips based on risk
+  if (latest) {
+    const tips = [];
+    if (latest.risk === 'high') {
+      tips.push('Consult a healthcare professional promptly for a comprehensive evaluation');
+      tips.push('Track your blood pressure daily and keep a log to share with your doctor');
+      tips.push('Reduce sodium, increase vegetables and whole grains in your diet');
+    } else if (latest.risk === 'medium') {
+      tips.push('Schedule a health screening with your physician within the next 3 months');
+      tips.push('Consider a Mediterranean-style diet rich in fruits and vegetables');
+      tips.push('Aim for 150 minutes of moderate aerobic activity each week');
+    } else {
+      tips.push('Maintain annual health check-ups to keep your metrics in the healthy range');
+      tips.push('Continue your healthy lifestyle habits — they are your best long-term medicine');
+      tips.push('Stay hydrated and prioritize 7–8 hours of quality sleep each night');
+    }
+    document.getElementById('tipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+  }
+
+  // History table
+  renderHistory(records);
+
+  // Profile
+  document.getElementById('profileAvatar').textContent = user.avatar || '?';
+  document.getElementById('profileName').textContent = user.name;
+  document.getElementById('profileEmail').textContent = user.email;
+  document.getElementById('profileAge').textContent = user.age ? user.age + ' years' : '—';
+  document.getElementById('profileGender').textContent = user.gender ? user.gender.charAt(0).toUpperCase() + user.gender.slice(1) : '—';
+  document.getElementById('profilePhone').textContent = user.phone || '—';
+  document.getElementById('profileJoined').textContent = user.joined ? fmt(user.joined) : '—';
+  document.getElementById('profileAssessments').textContent = records.length;
+  document.getElementById('profileSince').textContent = user.joined ? fmt(user.joined) : '—';
+
+  // Profile health summary
+  if (records.length > 0) {
+    const avgScore = Math.round(records.reduce((a, r) => a + r.score, 0) / records.length);
+    const trend = records.length >= 2
+      ? (records[records.length-1].score < records[0].score ? '📉 Improving' : '📈 Worsening')
+      : '—';
+    document.getElementById('profileHealthSummary').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div style="background:var(--bg);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--primary);">${records.length}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Total Assessments</div>
+        </div>
+        <div style="background:var(--bg);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--primary);">${avgScore}%</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Average Risk Score</div>
+        </div>
+        <div style="background:var(--bg);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:${getRiskColor(latest.risk)};">${getRiskLabel(latest.risk)}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Latest Status</div>
+        </div>
+        <div style="background:var(--bg);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--primary);">${trend}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Overall Trend</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ── TREND CHART (pure canvas, no library needed) ──
+function renderTrendChart(records) {
+  const canvas = document.getElementById('trendChart');
+  const wrap = document.getElementById('trendChartWrap');
+  wrap.style.display = 'block';
+  document.getElementById('noTrendMsg').style.display = 'none';
+
+  // Give it a moment to layout
+  requestAnimationFrame(() => {
+    const W = canvas.parentElement.clientWidth || 400;
+    const H = 160;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const pad = { top: 10, right: 20, bottom: 30, left: 36 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+    const n = records.length;
+
+    // Colors
+    const colors = { low: '#2dd4a0', medium: '#f0a500', high: '#e84057' };
+
+    // Draw grid lines
+    ctx.strokeStyle = '#e0ebe6';
+    ctx.lineWidth = 1;
+    [0, 25, 50, 75, 100].forEach(v => {
+      const y = pad.top + chartH - (v / 100) * chartH;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + chartW, y);
+      ctx.stroke();
+      ctx.fillStyle = '#6b8578';
+      ctx.font = '10px DM Sans, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(v + '%', pad.left - 6, y + 3);
+    });
+
+    if (n === 0) return;
+
+    // Point coords
+    const pts = records.map((r, i) => ({
+      x: pad.left + (n === 1 ? chartW / 2 : (i / (n - 1)) * chartW),
+      y: pad.top + chartH - (r.score / 100) * chartH,
+      score: r.score,
+      risk: r.risk,
+      date: r.date
+    }));
+
+    // Area fill
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+    grad.addColorStop(0, 'rgba(45,212,160,0.18)');
+    grad.addColorStop(1, 'rgba(45,212,160,0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pad.top + chartH);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length-1].x, pad.top + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    pts.forEach((p, i) => { if (i > 0) ctx.lineTo(p.x, p.y); });
+    ctx.strokeStyle = '#2dd4a0';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Dots + labels
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = colors[p.risk] || '#2dd4a0';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // X-axis date
+      ctx.fillStyle = '#6b8578';
+      ctx.font = '9px DM Sans, sans-serif';
+      ctx.textAlign = 'center';
+      const d = new Date(p.date);
+      ctx.fillText(d.toLocaleDateString('en-IN', { day:'numeric', month:'short' }), p.x, pad.top + chartH + 16);
+
+      // Score label above dot
+      ctx.fillStyle = colors[p.risk] || '#2dd4a0';
+      ctx.font = 'bold 10px DM Sans, sans-serif';
+      ctx.fillText(p.score + '%', p.x, p.y - 9);
+    });
+  });
+}
+
+// ── HISTORY TABLE ──
+function renderHistory(records) {
+  const el = document.getElementById('historyContent');
+  if (!records.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:40px"><div class="empty-icon">📋</div><p>No records yet. <a href="checker.html" style="color:var(--accent);font-weight:600;">Run your first assessment →</a></p></div>`;
+    return;
+  }
+  const sorted = [...records].reverse();
+  el.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Risk Level</th>
+            <th>Score</th>
+            <th>BMI</th>
+            <th>Blood Pressure</th>
+            <th>Glucose</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map(r => `
+            <tr>
+              <td>${fmt(r.date)}</td>
+              <td><span class="risk-pill ${r.risk}">${getRiskLabel(r.risk)}</span></td>
+              <td><strong>${r.score}%</strong></td>
+              <td>${r.bmi} <small style="color:var(--text-muted)">${getBMILabel(r.bmi)}</small></td>
+              <td>${r.systolic}/${r.diastolic} <small style="color:var(--text-muted)">mmHg</small></td>
+              <td>${r.glucose} <small style="color:var(--text-muted)">mg/dL</small></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ── TAB NAVIGATION ──
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+
+  const idx = { overview: 0, history: 1, profile: 2 }[name];
+  const links = document.querySelectorAll('.sidebar-nav a');
+  if (links[idx]) links[idx].classList.add('active');
+
+  if (name === 'overview') {
+    // Re-render chart in case layout wasn't ready
+    setTimeout(() => renderTrendChart(user.records || []), 100);
+  }
+}
+
+// ── INIT ──
+init();
+</script>
+</body>
+</html>

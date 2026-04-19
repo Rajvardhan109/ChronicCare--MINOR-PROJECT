@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Information — ChronicCare</title>
+  <meta name="description" content="Learn about chronic diseases, BMI, blood pressure, and blood sugar. Evidence-based health information from WHO and AHA standards." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>" />
+  <style>
+    .learn-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
+    .tab-btn {
+      padding:10px 20px; border-radius:50px; border:2px solid var(--border);
+      background:transparent; cursor:pointer; font-family:'DM Sans',sans-serif;
+      font-size:0.88rem; font-weight:600; color:var(--text-muted); transition:all 0.2s;
+    }
+    .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .tab-btn:hover:not(.active) { border-color:var(--accent); color:var(--primary); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .ref-table { width:100%; border-collapse:collapse; margin-top:16px; }
+    .ref-table th { background:var(--primary); color:#fff; padding:12px 16px; text-align:left; font-size:0.85rem; font-weight:600; }
+    .ref-table td { padding:11px 16px; border-bottom:1px solid var(--border); font-size:0.85rem; color:var(--text); }
+    .ref-table tr:hover td { background:rgba(45,212,160,0.04); }
+    .badge-low { background:rgba(45,212,160,0.12); color:#0a6b4a; padding:3px 10px; border-radius:50px; font-size:0.75rem; font-weight:700; }
+    .badge-med { background:rgba(240,165,0,0.12); color:#7a5a00; padding:3px 10px; border-radius:50px; font-size:0.75rem; font-weight:700; }
+    .badge-high { background:rgba(232,64,87,0.12); color:#b01e30; padding:3px 10px; border-radius:50px; font-size:0.75rem; font-weight:700; }
+    .faq-item { border-bottom:1px solid var(--border); }
+    .faq-q { width:100%; background:none; border:none; text-align:left; padding:18px 0; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:600; color:var(--primary); cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+    .faq-a { padding:0 0 18px; font-size:0.88rem; color:var(--text-muted); line-height:1.7; display:none; }
+    .faq-a.open { display:block; }
+    .faq-icon { font-size:1.2rem; transition:transform 0.3s; }
+    .faq-icon.open { transform:rotate(45deg); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div>
+    <span class="nav-logo-text">Chronic<span>Care</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="checker.html">Risk Checker</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="learn.html" class="active">Health Info</a></li>
+    <li><a href="team.html">Team</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="login.html" class="btn-sm" style="padding:8px 16px;border-radius:8px;background:rgba(45,212,160,0.1);color:var(--primary);font-weight:600;text-decoration:none;">Login</a></li><li><a href="checker.html" class="nav-cta">Check Now →</a></li>
+  </ul>
+  <div class="nav-hamburger"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu">
+  <a href="index.html">Home</a><a href="checker.html">Risk Checker</a><a href="about.html">About</a>
+  <a href="learn.html">Health Info</a><a href="team.html">Team</a><a href="contact.html">Contact</a>
+</div>
+
+<div class="page-header">
+  <span class="section-label" style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.1)">Evidence-Based Information</span>
+  <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-top:12px;">Health Information Hub</h1>
+  <p>Learn about the key biomarkers we measure, what the numbers mean, and how to improve your health outcomes.</p>
+</div>
+
+<section>
+  <div class="learn-tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">📋 Overview</button>
+    <button class="tab-btn" onclick="showTab('bmi')" id="tab-bmi">⚖️ BMI</button>
+    <button class="tab-btn" onclick="showTab('bp')" id="tab-bp">❤️ Blood Pressure</button>
+    <button class="tab-btn" onclick="showTab('glucose')" id="tab-glucose">🩸 Blood Sugar</button>
+    <button class="tab-btn" onclick="showTab('lifestyle')">🏃 Lifestyle</button>
+    <button class="tab-btn" onclick="showTab('faq')">❓ FAQ</button>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div class="tab-content active" id="tab-overview">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;">
+      <div style="background:var(--bg-card);border-radius:var(--radius);padding:28px;border:1px solid var(--border);">
+        <h3 style="font-family:'Playfair Display',serif;color:var(--primary);margin-bottom:12px;">What are Chronic Diseases?</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.75;margin-bottom:12px;">Chronic diseases are long-lasting conditions that generally progress slowly. Unlike acute illnesses, they persist for years or decades and typically require ongoing medical attention.</p>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.75;">The most common — diabetes, heart disease, and hypertension — share a critical characteristic: they are largely <strong style="color:var(--primary)">preventable</strong> through early detection and lifestyle modifications.</p>
+      </div>
+      <div style="background:var(--bg-card);border-radius:var(--radius);padding:28px;border:1px solid var(--border);">
+        <h3 style="font-family:'Playfair Display',serif;color:var(--primary);margin-bottom:12px;">The Cost of Delayed Diagnosis</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.75;margin-bottom:12px;">When chronic diseases are caught early, they are far more manageable and less costly — both in terms of health outcomes and financial burden.</p>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.75;">Regular monitoring of key biomarkers is the single most effective prevention strategy available to individuals without specialized medical tools.</p>
+      </div>
+    </div>
+    <div class="info-cards">
+      <div class="info-card reveal">
+        <h4>🩸 Type 2 Diabetes</h4>
+        <p>Affects how your body uses blood sugar. Risk factors: high BMI, sedentary lifestyle, family history, age over 45. Prediabetes is reversible with early intervention.</p>
+      </div>
+      <div class="info-card warn reveal delay-1">
+        <h4>❤️ Hypertension</h4>
+        <p>Known as the "silent killer" — high blood pressure causes damage without symptoms. It is the leading cause of heart attack, stroke, and kidney disease worldwide.</p>
+      </div>
+      <div class="info-card danger reveal delay-2">
+        <h4>⚖️ Obesity</h4>
+        <p>BMI ≥ 30 significantly increases risk for diabetes, cardiovascular disease, sleep apnea, and certain cancers. Even a 5–10% weight reduction produces major health benefits.</p>
+      </div>
+      <div class="info-card reveal delay-3">
+        <h4>🫀 Cardiovascular Disease</h4>
+        <p>The world's leading cause of death. Combined risk factors (smoking, BP, cholesterol, BMI, glucose) multiply cardiovascular risk in a compounding, non-linear way.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BMI TAB -->
+  <div class="tab-content" id="tab-bmi-content">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.6rem;margin-bottom:16px;" id="bmi">Body Mass Index (BMI)</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px;line-height:1.75;">BMI is a simple calculation using height and weight. While it's not a perfect measure of body fatness, it's a widely used, accessible screening tool to categorize weight status.</p>
+    <div style="background:var(--bg-card);border-radius:14px;padding:20px 24px;border:1px solid var(--border);margin-bottom:24px;">
+      <div style="font-weight:700;color:var(--primary);margin-bottom:8px;">BMI Formula</div>
+      <div style="font-size:1.1rem;color:var(--text);font-family:'Playfair Display',serif;">BMI = Weight (kg) ÷ Height² (m²)</div>
+      <div style="margin-top:12px;font-size:0.83rem;color:var(--text-muted);">Example: A person weighing 70 kg who is 1.75 m tall has a BMI of 70 ÷ (1.75 × 1.75) = <strong>22.9</strong> (Normal range)</div>
+    </div>
+    <table class="ref-table">
+      <thead><tr><th>BMI Range</th><th>Category</th><th>Risk Level</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>&lt; 18.5</td><td>Underweight</td><td><span class="badge-med">Moderate</span></td><td>Nutritional assessment recommended</td></tr>
+        <tr><td>18.5 – 24.9</td><td>Normal Weight</td><td><span class="badge-low">Low</span></td><td>Maintain current weight and habits</td></tr>
+        <tr><td>25.0 – 29.9</td><td>Overweight</td><td><span class="badge-med">Moderate</span></td><td>Lifestyle modifications advised</td></tr>
+        <tr><td>30.0 – 34.9</td><td>Obese Class I</td><td><span class="badge-high">High</span></td><td>Medical consultation recommended</td></tr>
+        <tr><td>35.0 – 39.9</td><td>Obese Class II</td><td><span class="badge-high">Very High</span></td><td>Specialist referral recommended</td></tr>
+        <tr><td>≥ 40.0</td><td>Obese Class III</td><td><span class="badge-high">Severe</span></td><td>Urgent medical management needed</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;">Source: World Health Organization (WHO) BMI Classification</p>
+    <div style="background:rgba(240,165,0,0.07);border-radius:12px;padding:16px;margin-top:20px;border:1px solid rgba(240,165,0,0.2);font-size:0.85rem;color:#7a5a00;">
+      <strong>Important:</strong> BMI may overestimate body fat in athletes and underestimate it in older people. It should be used alongside other measurements like waist circumference and clinical assessment.
+    </div>
+  </div>
+
+  <!-- BLOOD PRESSURE TAB -->
+  <div class="tab-content" id="tab-bp-content">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.6rem;margin-bottom:16px;" id="bp">Blood Pressure</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px;line-height:1.75;">Blood pressure measures the force your heart uses to pump blood. It's recorded as two numbers: systolic (during heartbeat) over diastolic (between beats), in mmHg.</p>
+    <table class="ref-table">
+      <thead><tr><th>Systolic (mmHg)</th><th>Diastolic (mmHg)</th><th>Category</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>&lt; 120</td><td>&lt; 80</td><td><span class="badge-low">Normal</span></td><td>Maintain healthy lifestyle</td></tr>
+        <tr><td>120 – 129</td><td>&lt; 80</td><td><span class="badge-med">Elevated</span></td><td>Lifestyle changes recommended</td></tr>
+        <tr><td>130 – 139</td><td>80 – 89</td><td><span class="badge-high">High BP Stage 1</span></td><td>Lifestyle + possible medication</td></tr>
+        <tr><td>≥ 140</td><td>≥ 90</td><td><span class="badge-high">High BP Stage 2</span></td><td>Medical treatment required</td></tr>
+        <tr><td>≥ 180</td><td>≥ 120</td><td><span class="badge-high">Hypertensive Crisis</span></td><td>Seek emergency care immediately</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;">Source: American Heart Association (AHA) 2017 Guidelines</p>
+    <div class="features-grid" style="margin-top:24px;">
+      <div class="feature-card"><div class="feature-icon green">🥗</div><h3>Diet</h3><p>The DASH diet (Dietary Approaches to Stop Hypertension) can reduce BP by 8–14 mmHg. Reduce sodium to under 2,300 mg/day.</p></div>
+      <div class="feature-card"><div class="feature-icon blue">🏃</div><h3>Exercise</h3><p>Regular aerobic exercise (150 min/week) can lower systolic BP by 5–8 mmHg. Consistency is key — effects diminish when you stop.</p></div>
+      <div class="feature-card"><div class="feature-icon orange">🧘</div><h3>Stress Reduction</h3><p>Chronic stress contributes to elevated BP. Mindfulness, meditation, and adequate sleep (7–9 hours) help regulate pressure naturally.</p></div>
+    </div>
+  </div>
+
+  <!-- GLUCOSE TAB -->
+  <div class="tab-content" id="tab-glucose-content">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.6rem;margin-bottom:16px;" id="glucose">Blood Glucose (Sugar)</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px;line-height:1.75;">Blood glucose levels indicate how much sugar (glucose) is in your bloodstream. Levels are affected by food, exercise, stress, and how well your body processes insulin.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+      <div>
+        <div style="font-weight:700;color:var(--primary);margin-bottom:12px;">Fasting Blood Glucose (after 8+ hours)</div>
+        <table class="ref-table">
+          <thead><tr><th>mg/dL</th><th>Category</th></tr></thead>
+          <tbody>
+            <tr><td>&lt; 70</td><td><span class="badge-med">Hypoglycemia</span></td></tr>
+            <tr><td>70 – 99</td><td><span class="badge-low">Normal</span></td></tr>
+            <tr><td>100 – 125</td><td><span class="badge-med">Prediabetes</span></td></tr>
+            <tr><td>≥ 126</td><td><span class="badge-high">Diabetes</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div style="font-weight:700;color:var(--primary);margin-bottom:12px;">Post-Meal Glucose (2 hours after eating)</div>
+        <table class="ref-table">
+          <thead><tr><th>mg/dL</th><th>Category</th></tr></thead>
+          <tbody>
+            <tr><td>&lt; 70</td><td><span class="badge-med">Hypoglycemia</span></td></tr>
+            <tr><td>&lt; 140</td><td><span class="badge-low">Normal</span></td></tr>
+            <tr><td>140 – 199</td><td><span class="badge-med">Prediabetes</span></td></tr>
+            <tr><td>≥ 200</td><td><span class="badge-high">Diabetes</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:20px;">Source: American Diabetes Association (ADA) Standards of Medical Care</p>
+    <div style="background:rgba(45,212,160,0.07);border-radius:12px;padding:20px;border:1px solid rgba(45,212,160,0.2);">
+      <div style="font-weight:700;color:var(--primary);margin-bottom:10px;">🌟 Good News About Prediabetes</div>
+      <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.7;">Prediabetes is reversible. Studies show that losing just 5–7% of body weight and doing 150 minutes of moderate exercise weekly reduces diabetes risk by 58%. Early detection is life-changing.</p>
+    </div>
+  </div>
+
+  <!-- LIFESTYLE TAB -->
+  <div class="tab-content" id="tab-lifestyle-content">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.6rem;margin-bottom:16px;">Lifestyle & Chronic Disease Risk</h2>
+    <p style="color:var(--text-muted);margin-bottom:28px;line-height:1.75;">Up to 80% of premature heart disease, stroke, and type 2 diabetes can be prevented through healthy lifestyle choices. Small, consistent changes compound over time.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal"><div class="feature-icon green">🚭</div><h3>Quit Smoking</h3><p>Smoking doubles heart disease risk and is the leading preventable cause of death. Quitting at any age immediately begins to reduce risk, with significant improvement within 1–2 years.</p></div>
+      <div class="feature-card reveal delay-1"><div class="feature-icon blue">🏃</div><h3>Regular Exercise</h3><p>150 minutes of moderate aerobic activity per week reduces risk of heart disease by 35%, stroke by 35%, and type 2 diabetes by 50%. It also improves mental health and sleep quality.</p></div>
+      <div class="feature-card reveal delay-2"><div class="feature-icon orange">🥗</div><h3>Balanced Diet</h3><p>Emphasize vegetables, fruits, whole grains, lean proteins, and healthy fats. Limit processed foods, sodium, added sugars, and saturated fats. Hydration matters too.</p></div>
+      <div class="feature-card reveal delay-3"><div class="feature-icon teal">😴</div><h3>Quality Sleep</h3><p>Adults need 7–9 hours of sleep per night. Poor sleep is linked to increased risk of obesity, diabetes, and cardiovascular disease. Consistent sleep schedules help regulate hormones.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon purple">🧘</div><h3>Stress Management</h3><p>Chronic stress elevates cortisol, which raises blood pressure and blood sugar. Mindfulness, breathing exercises, social connection, and hobbies all reduce chronic stress effectively.</p></div>
+      <div class="feature-card reveal delay-1"><div class="feature-icon red">🍺</div><h3>Limit Alcohol</h3><p>Heavy drinking raises blood pressure, increases cancer risk, and contributes to weight gain. Men: max 2 drinks/day. Women: max 1 drink/day. Less is always better.</p></div>
+    </div>
+  </div>
+
+  <!-- FAQ TAB -->
+  <div class="tab-content" id="tab-faq-content">
+    <h2 style="font-family:'Playfair Display',serif;color:var(--primary);font-size:1.6rem;margin-bottom:24px;">Frequently Asked Questions</h2>
+    <div style="max-width:720px;">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How accurate is ChronicCare's risk assessment? <span class="faq-icon">+</span></button>
+        <div class="faq-a">ChronicCare uses clinical thresholds from WHO, AHA, and ADA — the same standards used globally in clinical settings. However, it is an educational screening tool, not a diagnostic instrument. It provides a probability-based estimate, not a medical diagnosis. Always consult a healthcare professional for actual diagnosis and treatment.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is my health data stored or shared? <span class="faq-icon">+</span></button>
+        <div class="faq-a">No. All processing happens entirely in your browser using JavaScript. No data is sent to any server, stored in any database, or shared with any third party. When you close the page, all entered data is gone. ChronicCare is privacy-first by design.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What should I do if I get a High Risk result? <span class="faq-icon">+</span></button>
+        <div class="faq-a">A High Risk result means your inputs suggest elevated risk for chronic diseases based on clinical guidelines. This is not a diagnosis. We recommend: (1) scheduling an appointment with your doctor for comprehensive testing, (2) reviewing the personalized recommendations provided, (3) beginning healthy lifestyle modifications immediately. Do not self-diagnose or self-medicate based on this tool.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I measure my blood pressure at home? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Use a validated home blood pressure monitor. Sit quietly for 5 minutes before measuring. Place the cuff on your upper arm at heart level. Take 2–3 readings, 1 minute apart, and average them. Measure at the same time each day. Avoid caffeine, exercise, or smoking 30 minutes before. Record results to share with your doctor.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I use this tool if I already have a chronic disease? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes, but interpret results accordingly. If you are already diagnosed with diabetes, hypertension, or another condition, your readings may reflect that. This tool is not designed to monitor existing conditions — it's for early detection in people who may be unaware of their risk. For disease management, work with your healthcare team.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How often should I check my health metrics? <span class="faq-icon">+</span></button>
+        <div class="faq-a">For healthy adults: blood pressure every 2 years (or annually if elevated), fasting glucose every 3 years after age 45, BMI at annual check-ups. If you have risk factors, your doctor may recommend more frequent monitoring. Use this tool to track trends over time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2 class="section-title">Apply This Knowledge</h2>
+  <p>Now that you know what the numbers mean, check your own risk with our free assessment tool.</p>
+  <a href="checker.html" class="btn-accent">🔍 Check My Risk Now</a>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div><span class="nav-logo-text">Chronic<span>Care</span></span></a>
+      <p>Educational health screening. K.R. Mangalam University.</p>
+    </div>
+    <div class="footer-col"><h5>Tool</h5><ul><li><a href="checker.html">Risk Checker</a></li><li><a href="learn.html">Health Info</a></li></ul></div>
+    <div class="footer-col"><h5>Project</h5><ul><li><a href="about.html">About</a></li><li><a href="team.html">Team</a></li></ul></div>
+    <div class="footer-col"><h5>Legal</h5><ul><li><a href="disclaimer.html">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ChronicCare · K.R. Mangalam University</span>
+    <span>For educational purposes only · <a href="disclaimer.html">Medical Disclaimer</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const contentId = id === 'bmi' ? 'tab-bmi-content' : id === 'bp' ? 'tab-bp-content' : id === 'glucose' ? 'tab-glucose-content' : id === 'lifestyle' ? 'tab-lifestyle-content' : id === 'faq' ? 'tab-faq-content' : 'tab-overview';
+  document.getElementById(contentId).classList.add('active');
+  event.target.classList.add('active');
+}
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const icon = btn.querySelector('.faq-icon');
+  answer.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+</script>
+</body>
+</html>

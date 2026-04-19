@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Risk Checker — ChronicCare</title>
+  <meta name="description" content="Check your chronic disease risk in 60 seconds. Analyze BMI, blood pressure, and blood sugar with our free educational health screening tool." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>" />
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+    </div>
+    <span class="nav-logo-text">Chronic<span>Care</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="checker.html" class="active">Risk Checker</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="learn.html">Health Info</a></li>
+    <li><a href="team.html">Team</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="login.html" class="btn-sm" style="padding:8px 16px;border-radius:8px;background:rgba(45,212,160,0.1);color:var(--primary);font-weight:600;text-decoration:none;">Login</a></li><li><a href="checker.html" class="nav-cta">Check Now →</a></li>
+  </ul>
+  <div class="nav-hamburger"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="checker.html">Risk Checker</a>
+  <a href="about.html">About</a>
+  <a href="learn.html">Health Info</a>
+  <a href="team.html">Team</a>
+  <a href="contact.html">Contact</a>
+</div>
+
+<div class="page-header">
+  <span class="section-label" style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.1)">Free Assessment</span>
+  <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-top:12px;">Health Risk Checker</h1>
+  <p>Enter your health data below for an instant, evidence-based chronic disease risk assessment.</p>
+</div>
+
+<div style="background:rgba(240,165,0,0.09);border-bottom:1px solid rgba(240,165,0,0.2);padding:14px 5vw;display:flex;align-items:flex-start;gap:12px;font-size:0.84rem;color:#7a5a00;">
+  <span style="font-size:1.1rem;flex-shrink:0">⚠️</span>
+  <span><strong>Medical Disclaimer:</strong> This tool is for <strong>educational purposes only</strong>. It does not constitute medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional for any health concerns.</span>
+</div>
+
+<section style="padding-top:48px">
+  <div class="checker-layout">
+    <!-- FORM -->
+    <div>
+      <form id="checkerForm" novalidate>
+
+        <!-- Personal Info -->
+        <div class="checker-form-card" style="margin-bottom:20px;">
+          <div class="form-section-title">👤 Personal Information</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="age">Age <span>(years)</span></label>
+              <input type="number" id="age" class="form-control" placeholder="e.g. 35" min="1" max="120" />
+              <div class="error-msg" id="ageErr">Please enter a valid age</div>
+            </div>
+            <div class="form-group">
+              <label for="gender">Biological Sex</label>
+              <select id="gender" class="form-control">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other / Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="weight">Weight <span>(kg)</span></label>
+              <input type="number" id="weight" class="form-control" placeholder="e.g. 70" min="1" max="300" step="0.1" />
+              <div class="error-msg" id="weightErr">Please enter your weight</div>
+            </div>
+            <div class="form-group">
+              <label for="height">Height <span>(cm)</span></label>
+              <input type="number" id="height" class="form-control" placeholder="e.g. 170" min="50" max="250" step="0.1" />
+              <div class="error-msg" id="heightErr">Please enter your height</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vitals -->
+        <div class="checker-form-card" style="margin-bottom:20px;">
+          <div class="form-section-title">🩺 Vital Measurements</div>
+          <div class="form-group">
+            <label>Blood Pressure <span>(mmHg)</span></label>
+            <div class="form-row">
+              <div>
+                <input type="number" id="systolic" class="form-control" placeholder="Systolic (e.g. 120)" min="60" max="250" />
+                <div class="form-hint">Upper number (systolic)</div>
+                <div class="error-msg" id="systolicErr">Enter systolic pressure</div>
+              </div>
+              <div>
+                <input type="number" id="diastolic" class="form-control" placeholder="Diastolic (e.g. 80)" min="40" max="150" />
+                <div class="form-hint">Lower number (diastolic)</div>
+                <div class="error-msg" id="diastolicErr">Enter diastolic pressure</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="glucose">Blood Glucose <span>(mg/dL)</span></label>
+              <input type="number" id="glucose" class="form-control" placeholder="e.g. 95" min="1" max="600" />
+              <div class="error-msg" id="glucoseErr">Enter blood glucose level</div>
+            </div>
+            <div class="form-group">
+              <label for="glucoseType">Glucose Test Type</label>
+              <select id="glucoseType" class="form-control">
+                <option value="fasting">Fasting (8+ hrs without food)</option>
+                <option value="postmeal">Post-meal (2 hrs after eating)</option>
+                <option value="random">Random</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lifestyle -->
+        <div class="checker-form-card" style="margin-bottom:20px;">
+          <div class="form-section-title">🏃 Lifestyle Factors</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="smoking">Smoking Status</label>
+              <select id="smoking" class="form-control">
+                <option value="never">Never smoked</option>
+                <option value="former">Former smoker</option>
+                <option value="current">Current smoker</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="activity">Physical Activity</label>
+              <select id="activity" class="form-control">
+                <option value="active">Active (150+ min/week)</option>
+                <option value="moderate">Moderately Active</option>
+                <option value="light">Lightly Active</option>
+                <option value="sedentary">Sedentary (little/no exercise)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="alcohol">Alcohol Consumption</label>
+            <select id="alcohol" class="form-control">
+              <option value="none">None</option>
+              <option value="light">Light (1-2 drinks/week)</option>
+              <option value="moderate">Moderate (3-7 drinks/week)</option>
+              <option value="heavy">Heavy (8+ drinks/week)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Family History -->
+        <div class="checker-form-card" style="margin-bottom:24px;">
+          <div class="form-section-title">🧬 Family History <span style="font-weight:400;color:var(--text-muted)">(select all that apply)</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;padding:10px;border-radius:8px;border:1px solid var(--border);transition:all 0.2s" 
+                   onmouseover="this.style.background='rgba(45,212,160,0.06)'" onmouseout="this.style.background=''">
+              <input type="checkbox" class="family-check" value="diabetes" style="accent-color:var(--accent);width:16px;height:16px;" />
+              🩸 Diabetes
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;padding:10px;border-radius:8px;border:1px solid var(--border);transition:all 0.2s"
+                   onmouseover="this.style.background='rgba(45,212,160,0.06)'" onmouseout="this.style.background=''">
+              <input type="checkbox" class="family-check" value="heart" style="accent-color:var(--accent);width:16px;height:16px;" />
+              ❤️ Heart Disease
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;padding:10px;border-radius:8px;border:1px solid var(--border);transition:all 0.2s"
+                   onmouseover="this.style.background='rgba(45,212,160,0.06)'" onmouseout="this.style.background=''">
+              <input type="checkbox" class="family-check" value="hypertension" style="accent-color:var(--accent);width:16px;height:16px;" />
+              💊 Hypertension
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;padding:10px;border-radius:8px;border:1px solid var(--border);transition:all 0.2s"
+                   onmouseover="this.style.background='rgba(45,212,160,0.06)'" onmouseout="this.style.background=''">
+              <input type="checkbox" class="family-check" value="stroke" style="accent-color:var(--accent);width:16px;height:16px;" />
+              🧠 Stroke
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-check" id="checkBtn">
+          🔍 Analyze My Health Risk
+        </button>
+      </form>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div id="resultPanel" class="result-panel">
+      <div class="result-placeholder">
+        <div class="result-placeholder-icon">🩺</div>
+        <h3>Your results will appear here</h3>
+        <p>Fill in the form on the left and click "Analyze My Health Risk" to receive your personalized assessment.</p>
+      </div>
+      <div style="background:var(--bg-card);border-radius:16px;padding:20px;border:1px solid var(--border);">
+        <div style="font-weight:700;color:var(--primary);margin-bottom:14px;font-size:0.9rem;">📊 Clinical Reference Ranges</div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:0.82rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+            <div style="background:rgba(45,212,160,0.08);padding:8px;border-radius:8px;border:1px solid rgba(45,212,160,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Normal BP</div>
+              <div style="color:var(--text-muted);">&lt; 120/80</div>
+            </div>
+            <div style="background:rgba(240,165,0,0.08);padding:8px;border-radius:8px;border:1px solid rgba(240,165,0,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Elevated</div>
+              <div style="color:var(--text-muted);">120–129/&lt;80</div>
+            </div>
+            <div style="background:rgba(232,64,87,0.08);padding:8px;border-radius:8px;border:1px solid rgba(232,64,87,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">High BP</div>
+              <div style="color:var(--text-muted);">≥ 130/80</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+            <div style="background:rgba(45,212,160,0.08);padding:8px;border-radius:8px;border:1px solid rgba(45,212,160,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Normal BMI</div>
+              <div style="color:var(--text-muted);">18.5–24.9</div>
+            </div>
+            <div style="background:rgba(240,165,0,0.08);padding:8px;border-radius:8px;border:1px solid rgba(240,165,0,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Overweight</div>
+              <div style="color:var(--text-muted);">25–29.9</div>
+            </div>
+            <div style="background:rgba(232,64,87,0.08);padding:8px;border-radius:8px;border:1px solid rgba(232,64,87,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Obese</div>
+              <div style="color:var(--text-muted);">≥ 30</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+            <div style="background:rgba(45,212,160,0.08);padding:8px;border-radius:8px;border:1px solid rgba(45,212,160,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Normal Glucose</div>
+              <div style="color:var(--text-muted);">&lt; 100 mg/dL</div>
+            </div>
+            <div style="background:rgba(240,165,0,0.08);padding:8px;border-radius:8px;border:1px solid rgba(240,165,0,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Prediabetes</div>
+              <div style="color:var(--text-muted);">100–125</div>
+            </div>
+            <div style="background:rgba(232,64,87,0.08);padding:8px;border-radius:8px;border:1px solid rgba(232,64,87,0.2);">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:2px;">Diabetic</div>
+              <div style="color:var(--text-muted);">≥ 126</div>
+            </div>
+          </div>
+          <p style="color:var(--text-muted);font-size:0.75rem;margin-top:4px;">Sources: WHO, AHA, American Diabetes Association</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4a0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></div>
+        <span class="nav-logo-text">Chronic<span>Care</span></span>
+      </a>
+      <p>Educational health screening. Not a substitute for professional medical advice.</p>
+    </div>
+    <div class="footer-col"><h5>Tool</h5><ul><li><a href="checker.html">Risk Checker</a></li><li><a href="learn.html">Health Info</a></li></ul></div>
+    <div class="footer-col"><h5>Project</h5><ul><li><a href="about.html">About</a></li><li><a href="team.html">Team</a></li></ul></div>
+    <div class="footer-col"><h5>Legal</h5><ul><li><a href="disclaimer.html">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ChronicCare · K.R. Mangalam University</span>
+    <span>For educational purposes only · <a href="disclaimer.html">Medical Disclaimer</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/checker.js"></script>
+</body>
+</html>
